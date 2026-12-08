@@ -1,0 +1,533 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#000;color:#fff}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Jarvis School Assistant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a student's planner, quick to scan between shifts
+   IDEA a school agenda book: blue cover band, ruled week spread, highlighter on today
+   PICTURE the week spread itself: 7 day columns with due work stamped in, today highlighted
+   COLOUR white paper, ink, ultramarine cover #2440d8, highlighter yellow #ffd84a, red for late
+   TYPE Archivo 800 display + Inter text
+   LAYOUT title on the blue band, week spread full width under it; tabs and lists below. Phone: week becomes a vertical day list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1220);--ink:light-dark(#121420,#eef0f8);--mute:light-dark(#5b6076,#a4a9c0);--line:light-dark(#e3e6ef,#262b40);--panel:light-dark(#f5f7fc,#161a2c);--blue:light-dark(#2440d8,#6d82ff);--cover:light-dark(#2440d8,#1b2a8f);--hi:#ffd84a;--late:light-dark(#d4281c,#ff6b5e);--ok:light-dark(#127a4a,#4fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.cover{background:var(--cover);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.cover .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;opacity:.85}
+.stats{display:flex;gap:28px}
+.stat b{display:block;font:800 34px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;opacity:.85}
+.stat.late b{color:var(--hi)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.day{border-right:1px solid var(--line);min-height:190px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.day:last-child{border-right:0}
+.day h3{margin:0 0 4px;font:700 14px/1.2 Archivo,sans-serif;display:flex;justify-content:space-between;color:var(--mute)}
+.day h3 b{font-size:22px;color:var(--ink)}
+.day.today{background:color-mix(in srgb,var(--hi) 22%,var(--bg))}
+.day.today h3 b{background:var(--hi);color:#121420;border-radius:6px;padding:0 6px}
+.chip{font-size:13px;line-height:1.3;padding:6px 8px;border-radius:7px;background:var(--panel);border-left:4px solid var(--c,var(--blue));cursor:pointer;text-align:left;color:var(--ink);border-top:0;border-right:0;border-bottom:0;font-family:inherit}
+.chip.done{opacity:.45;text-decoration:line-through}
+.chip small{display:block;color:var(--mute)}
+.weeknav{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.weeknav h2{margin:0 auto 0 0;font:700 20px Archivo,sans-serif}
+button{font:500 15px Inter,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--blue)}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:none;color:var(--mute);font-weight:600;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h3{margin:0 0 12px;font:700 17px Archivo,sans-serif}
+form{display:grid;gap:10px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+input,select,textarea{font:16px Inter,sans-serif;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);border-left:5px solid var(--c,var(--blue))}
+.item input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--blue)}
+.item h4{margin:0;font-size:16px;font-weight:600}
+.item.done h4{text-decoration:line-through;color:var(--mute)}
+.meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.meta .lt{color:var(--late);font-weight:600}
+.det{font-size:14px;margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.x{border:0;background:none;color:var(--mute);padding:4px 8px;min-height:32px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filters button{min-height:34px;padding:5px 12px;font-size:14px;border-radius:99px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.note header{display:flex;gap:8px;align-items:start;justify-content:space-between;flex-wrap:wrap}
+.note h4{margin:0;font-size:16px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--blue)) 18%,transparent);color:var(--ink);white-space:nowrap}
+.key{background:var(--hi);color:#121420}
+.body{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;max-height:420px;overflow:auto}
+.copied{color:var(--ok)!important;border-color:var(--ok)!important}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a{font-size:14px;font-weight:600;text-decoration:none;padding:5px 10px;border-radius:7px;border:1px solid var(--line);color:var(--blue)}
+.links a.k{background:var(--hi);border-color:var(--hi);color:#121420}
+.keybar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 18px}
+.keybar>span{font:700 14px Archivo,sans-serif;color:var(--mute);margin-right:4px}
+.keybar a{font-size:14px;font-weight:600;text-decoration:none;padding:6px 12px;border-radius:99px;background:var(--hi);color:#121420;border-left:5px solid var(--c,var(--blue))}
+.note.flash{outline:3px solid var(--hi);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.avg{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:14px}
+.avg div{padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.avg b{display:block;font:800 28px Archivo,sans-serif}
+.trans{margin-top:28px}
+.trans h3{font:700 20px Archivo,sans-serif;margin:0 0 12px}
+.term{margin-top:18px}
+.term h4{margin:0 0 6px;font:700 15px Archivo,sans-serif;display:flex;justify-content:space-between;gap:12px;color:var(--mute)}
+.gl{font-weight:700;white-space:nowrap}
+.gl.lo{color:var(--late)}
+.ap{font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--blue);color:#fff;margin-left:6px;vertical-align:2px}
+.fine{font-size:13px;color:var(--mute);margin:8px 0 0}
+.teach{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start}
+.tcards{display:grid;gap:8px}
+.tcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-left:6px solid var(--c);padding:12px 14px}
+.tcard b{font:700 17px Archivo,sans-serif}
+.tcard span{font-size:13px;color:var(--mute)}
+.tcard[aria-pressed=true]{background:color-mix(in srgb,var(--c) 14%,var(--bg));border-color:var(--c)}
+.chat{display:flex;flex-direction:column;gap:10px}
+.chat h3{margin:0}
+.tmsgs{display:flex;flex-direction:column;gap:8px;max-height:480px;min-height:220px;overflow:auto;padding:4px}
+.msg{padding:10px 14px;border-radius:12px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff}
+.msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;padding:5px 12px;font-size:14px;border-radius:99px}
+.fcwrap{display:grid;gap:14px;max-width:760px}
+.fcard{min-height:260px;border-radius:16px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;text-align:center;padding:28px;cursor:pointer;border-top:8px solid var(--c,var(--blue))}
+.fcard small{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
+.fcard p{margin:0;font:700 clamp(22px,3.4vw,32px)/1.2 Archivo,sans-serif}
+.fcard.back{background:color-mix(in srgb,var(--hi) 20%,var(--bg))}
+.fcbtns{display:flex;flex-wrap:wrap;gap:8px}
+.fcbtns .ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok)}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#mic{background:#e4002b;border-color:#e4002b;color:#fff;font-weight:700;min-width:110px}
+#mic[aria-pressed=true]{background:#0b0b0d;border-color:#e4002b;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,#e4002b 30%,transparent)}}
+@media(prefers-reduced-motion:reduce){#mic[aria-pressed=true]{animation:none}}
+#speak[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.reqs{display:grid;gap:6px;margin-top:4px}
+.reqs h4{margin:6px 0 0;font:700 14px Archivo,sans-serif;color:var(--mute)}
+.req{font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);display:flex;justify-content:space-between;gap:10px}
+.req em{font-style:normal;font-weight:600;white-space:nowrap}
+.req em.done{color:var(--ok)}
+#tform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+@media(max-width:700px){.teach{grid-template-columns:minmax(0,1fr)}.tcards{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}}
+.empty{padding:22px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
+.status{font-size:14px;color:var(--mute);margin-top:8px}
+.lane{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lane>div{background:var(--panel);border-radius:12px;padding:12px;border:1px solid var(--line)}
+.lane h4{margin:0 0 8px;font:700 15px Archivo,sans-serif}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.week{grid-template-columns:minmax(0,1fr)}.day{border-right:0;border-bottom:1px solid var(--line);min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.day h3{width:100%}.stats{gap:18px}}
+@media(prefers-reduced-motion:no-preference){.chip,.item{transition:opacity .2s}}
+
+.cols>.panel,[data-p=learn]>.panel,[data-t=grades],[data-p=grades],[data-t=teach],[data-p=teach],.x,.item input[type=checkbox]{display:none!important}
+.cols{grid-template-columns:minmax(0,1fr)!important}
+.item{grid-template-columns:minmax(0,1fr)!important}
+
+.hero{position:relative;background:transparent;color:#f5f5f7;min-height:100svh;display:grid;place-items:center;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px) + 12vh) max(5vw,16px) 10vh;text-align:center}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.hero .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,.15),rgba(0,0,0,.75) 70%),linear-gradient(180deg,rgba(0,0,0,.4),transparent 30%,transparent 60%,#000)}
+.hero .in{position:relative;max-width:980px}
+.eyebrow{font:600 clamp(13px,1.3vw,16px)/1 Inter,sans-serif;letter-spacing:.3em;color:#41b6e6;text-transform:uppercase;margin:0 0 18px}
+.hero h1{font:800 clamp(64px,13vw,190px)/.88 Archivo,Inter,sans-serif;letter-spacing:-.045em;margin:0;color:#fff}
+.hero h1 span{color:#e4002b}
+.hero h2{font:600 clamp(22px,3.4vw,44px)/1.12 Inter,sans-serif;letter-spacing:-.02em;margin:18px auto 0;max-width:22ch;color:#f5f5f7}
+.hero p.lede{font:400 clamp(16px,1.6vw,21px)/1.45 Inter,sans-serif;color:#a1a1a6;max-width:52ch;margin:18px auto 0}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.cta a{font:600 17px Inter,sans-serif;padding:14px 26px;border-radius:999px;text-decoration:none;background:#fff;color:#000;transition:transform .2s}
+.cta a.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+.cta a:hover{transform:scale(1.04)}
+.stars{display:flex;gap:10px;justify-content:center;margin-bottom:22px}
+.stars svg{width:22px;height:22px;fill:#e4002b}
+.scrollcue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(255,255,255,.4);border-radius:14px}
+.scrollcue::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{50%{transform:translateY(14px);opacity:.2}}
+.feature{background:transparent;color:#f5f5f7;padding:clamp(60px,9vw,140px) max(5vw,16px)}
+.feature .wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px);align-items:center}
+.feature.flip .wrap{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.feature.flip .copy{order:2}
+.feature h3{font:700 clamp(34px,5.2vw,72px)/1 Inter,sans-serif;letter-spacing:-.035em;margin:0 0 16px}
+.feature h3 em{font-style:normal;color:#41b6e6}
+.feature.gold h3 em{color:#f2cf3d}
+.feature p{font:400 clamp(17px,1.5vw,21px)/1.45 Inter,sans-serif;color:#a1a1a6;margin:0;max-width:40ch}
+.feature ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.feature li{font:500 16px/1.4 Inter,sans-serif;color:#f5f5f7;padding-left:22px;position:relative}
+.feature li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:50%;background:#e4002b}
+.panel3{position:relative;aspect-ratio:16/10;border-radius:28px;overflow:hidden;background:#111;box-shadow:0 40px 100px rgba(0,0,0,.7)}
+.panel3 video{width:100%;height:100%;object-fit:cover;display:block}
+.panel3 .label{position:absolute;left:18px;bottom:16px;font:600 13px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.on{opacity:1;transform:none}
+.statband{background:transparent;color:#f5f5f7;padding:0 max(5vw,16px) clamp(60px,8vw,120px)}
+.statband .wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.statband div{background:#111114;border-radius:22px;padding:26px 22px;text-align:center}
+.statband b{display:block;font:800 clamp(40px,6vw,72px)/1 Archivo,Inter,sans-serif;letter-spacing:-.04em;color:#fff}
+.statband small{font:600 13px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#41b6e6}
+.cover{background:#000!important}
+.cover h1{font:800 44px Archivo,sans-serif;letter-spacing:-.03em}
+@media(max-width:820px){.feature .wrap,.feature.flip .wrap{grid-template-columns:minmax(0,1fr)}.feature.flip .copy{order:0}.statband .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}.statband div{padding:16px 8px}}
+@media(prefers-reduced-motion:reduce){.scrollcue::after{animation:none}.reveal{opacity:1;transform:none;transition:none}}
+
+:root{color-scheme:dark;--bg:transparent;--ink:#f3f3f6;--mute:#a3a7b8;--line:rgba(255,255,255,.1);--panel:rgba(16,16,22,.62);--blue:#41b6e6;--cover:transparent;--hi:#e4002b;--late:#ff4d5e;--ok:#4fd08f}
+body{background:#030308}
+#galaxy{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 20% 10%,#120a1f 0%,#05050c 45%,#000 100%)}
+.cover{background:transparent!important;color:#f3f3f6}
+.cover h1{color:#fff}
+.stat.late b{color:#e4002b}
+.band:not(.cover):not(.feature){background:transparent}
+.week,.item,.note,.panel,.avg div,.term table,.lane>div,.fcard,.tcard,.req,.statband div{background:rgba(14,14,20,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:rgba(255,255,255,.1);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.week{border-radius:18px}
+.day{border-color:rgba(255,255,255,.08)}
+.day.today{background:rgba(228,0,43,.14)}
+.day.today h3 b{background:#e4002b;color:#fff}
+.chip{background:rgba(255,255,255,.06)}
+.tabs{border-bottom:1px solid rgba(255,255,255,.12);gap:6px;padding-bottom:0}
+.tabs button{color:#a3a7b8;font:700 15px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:10px 10px 0 0;padding:12px 18px}
+.tabs button:hover{color:#fff;background:rgba(255,255,255,.05)}
+.tabs button[aria-selected=true]{color:#fff;background:linear-gradient(180deg,rgba(228,0,43,.35),rgba(228,0,43,.08));box-shadow:inset 0 -3px 0 #e4002b,0 0 24px rgba(228,0,43,.35)}
+.tabs button:nth-child(2)[aria-selected=true]{background:linear-gradient(180deg,rgba(65,182,230,.35),rgba(65,182,230,.08));box-shadow:inset 0 -3px 0 #41b6e6,0 0 24px rgba(65,182,230,.35)}
+.tabs button:nth-child(4)[aria-selected=true]{background:linear-gradient(180deg,rgba(65,182,230,.35),rgba(65,182,230,.08));box-shadow:inset 0 -3px 0 #41b6e6,0 0 24px rgba(65,182,230,.35)}
+.keybar a{background:#e4002b;color:#fff;border-left-color:#41b6e6;box-shadow:0 0 18px rgba(228,0,43,.35)}
+.keybar>span{color:#41b6e6}
+.filters button{background:rgba(255,255,255,.05);color:#f3f3f6;border-color:rgba(255,255,255,.12)}
+.filters button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+button{background:rgba(255,255,255,.05);color:#f3f3f6;border-color:rgba(255,255,255,.14)}
+button.pri{background:#e4002b;border-color:#e4002b;color:#fff}
+.links a{border-color:rgba(255,255,255,.14);color:#41b6e6}
+.links a.k{background:#e4002b;border-color:#e4002b;color:#fff}
+.tag{background:rgba(65,182,230,.18)}
+.key{background:#e4002b;color:#fff}
+.body a{color:#41b6e6}
+.empty{border-color:rgba(255,255,255,.14);color:#a3a7b8}
+input,select,textarea{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.14);color:#f3f3f6}
+.fcard.back{background:rgba(228,0,43,.18)}
+.prog{background:rgba(255,255,255,.1)}
+.inspo a,.led,.vid{background:rgba(14,14,20,.6)}
+th,td{border-color:rgba(255,255,255,.08)}
+.week,.item,.note{animation:floaty 7s ease-in-out infinite}
+.item:nth-child(2n),.note:nth-child(2n){animation-delay:-3.5s}
+@keyframes floaty{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.week,.item,.note{animation:none}}
+</style>
+
+<canvas id="galaxy" aria-hidden="true"></canvas>
+<script>{const c=document.getElementById('galaxy');const x=c.getContext('2d');let W,H,stars=[],puffs=[];const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){W=c.width=innerWidth*devicePixelRatio/2;H=c.height=innerHeight*devicePixelRatio/2;stars=Array.from({length:Math.min(260,W*H/4000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.2,p:Math.random()*6.28,s:.6+Math.random()}));
+ puffs=Array.from({length:7},(_,i)=>({x:Math.random()*W,y:Math.random()*H,r:Math.max(W,H)*(.22+Math.random()*.22),vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.08,hue:i%3===0?350:i%3===1?200:270,a:.05+Math.random()*.05}))}
+addEventListener('resize',size);size();
+let t=0;function draw(){t+=.016;x.clearRect(0,0,W,H);
+ for(const p of puffs){p.x+=p.vx;p.y+=p.vy;if(p.x<-p.r)p.x=W+p.r;if(p.x>W+p.r)p.x=-p.r;if(p.y<-p.r)p.y=H+p.r;if(p.y>H+p.r)p.y=-p.r;const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,`hsla(${p.hue},60%,50%,${p.a})`);g.addColorStop(.5,`hsla(${p.hue},50%,35%,${p.a*.5})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2)}
+ x.fillStyle='#fff';for(const s of stars){const a=.35+.65*Math.abs(Math.sin(t*s.s+s.p));x.globalAlpha=a;x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill()}x.globalAlpha=1;
+ if(!R)requestAnimationFrame(draw)}
+draw();if(R){setInterval(draw,4000)}}</script>
+<section class="hero" aria-label="Intro">
+  <video src="clips/drive.mp4" poster="clips/poster.jpg" autoplay muted loop playsinline></video><div class="shade"></div>
+  <div class="in"><div class="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,2.00 14.10,8.36 20.66,7.00 16.20,12.00 20.66,17.00 14.10,15.64 12.00,22.00 9.90,15.64 3.34,17.00 7.80,12.00 3.34,7.00 9.90,8.36"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,2.00 14.10,8.36 20.66,7.00 16.20,12.00 20.66,17.00 14.10,15.64 12.00,22.00 9.90,15.64 3.34,17.00 7.80,12.00 3.34,7.00 9.90,8.36"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,2.00 14.10,8.36 20.66,7.00 16.20,12.00 20.66,17.00 14.10,15.64 12.00,22.00 9.90,15.64 3.34,17.00 7.80,12.00 3.34,7.00 9.90,8.36"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,2.00 14.10,8.36 20.66,7.00 16.20,12.00 20.66,17.00 14.10,15.64 12.00,22.00 9.90,15.64 3.34,17.00 7.80,12.00 3.34,7.00 9.90,8.36"/></svg></div>
+    <p class="eyebrow">Liam Enterprises</p>
+    <h1>Jarvis<span>.</span></h1>
+    <h2>Your school, run like a business.</h2>
+    <p class="lede">Every assignment, answer key and study sheet in one place. Talk to it. It teaches you back, and researches your classes while you sleep.</p>
+    <div class="cta"><a href="#thisweek">See this week</a><a class="ghost" href="#keys">Answer keys</a></div>
+  </div><div class="scrollcue" aria-hidden="true"></div>
+</section>
+<section class="feature"><div class="wrap">
+  <div class="copy reveal"><h3>Stack <em>knowledge</em> like it's money.</h3><p>Grades are the first bag. Jarvis keeps every due date, links each assignment to its key, and turns study sheets into flashcards.</p>
+  <ul><li>Week view with everything due</li><li>Answer keys, one tap to copy</li><li>Flashcards built from your notes</li></ul></div>
+  <div class="panel3 reveal"><video src="clips/cash.mp4" autoplay muted loop playsinline preload="metadata"></video><span class="label">The vault</span></div>
+</div></section>
+<section class="feature flip gold"><div class="wrap">
+  <div class="copy reveal"><h3>Six teachers. <em>Zero</em> excuses.</h3><p>One AI tutor per class plus a business coach. Ask by voice, get quizzed, hear it read back. Send anything hard to research and it's a study sheet by morning.</p>
+  <ul><li>Voice in, voice out</li><li>Quiz mode, one question at a time</li><li>Nightly research and a daily brief</li></ul></div>
+  <div class="panel3 reveal"><video src="clips/ice.mp4" autoplay muted loop playsinline preload="metadata"></video><span class="label">Shine</span></div>
+</div></section>
+<section class="statband"><div class="wrap"><div class="reveal"><b id="ledDue">0</b><small>Due this week</small></div><div class="reveal"><b id="ledKeys">0</b><small>Answer keys</small></div><div class="reveal"><b id="ledCls">0</b><small>Classes</small></div></div></section>
+<a id="thisweek"></a><header class="band cover"><div class="wrap">
+  <div><h1>School Tracker</h1><p class="sub" id="subline">Assignments, grades, notes and what you're learning</p></div>
+  <div class="stats"><div class="stat late"><b id="sLate">0</b><span>late</span></div><div class="stat"><b id="sWeek">0</b><span>due this week</span></div><div class="stat"><b id="sDone">0</b><span>done</span></div></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <div class="weeknav"><h2 id="weekTitle">This week</h2><button id="prevW" aria-label="Previous week">←</button><button id="todayW">Today</button><button id="nextW" aria-label="Next week">→</button></div>
+  <div class="week" id="week"></div>
+  <p class="status" id="status">Loading your work…</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <nav class="tabs" role="tablist" id="keys">
+    <button role="tab" data-t="hw" aria-selected="true">Assignments</button>
+    <button role="tab" data-t="notes" aria-selected="false">Notes &amp; answer keys</button>
+    <button role="tab" data-t="grades" aria-selected="false">Grades</button>
+    <button role="tab" data-t="learn" aria-selected="false">Learning</button>
+    <button role="tab" data-t="practice" aria-selected="false">Practice</button>
+    <button role="tab" data-t="teach" aria-selected="false">Jarvis &amp; Teachers</button>
+  </nav>
+  <div class="keybar" id="keybar" hidden></div>
+
+  <div data-p="hw" class="cols">
+    <div><div class="filters" id="hwFilters"></div><div class="list" id="hwList"></div></div>
+    <div class="panel"><h3>Add an assignment</h3>
+      <form id="hwForm"><label>What is it<input id="hwTitle" required placeholder="Read Topic 1.3 chapter"></label>
+      <div class="row2"><label>Class<input id="hwCls" list="clsList" required placeholder="AP Gov"></label><label>Due<input id="hwDue" type="date" required></label></div>
+      <label>Details<textarea id="hwDet" placeholder="Questions #8–10, check slides 17–22"></textarea></label>
+      <button class="pri">Add assignment</button></form></div>
+  </div>
+
+  <div data-p="notes" class="cols" hidden>
+    <div><div class="filters" id="noteFilters"></div><div class="list" id="noteList"></div></div>
+    <div class="panel"><h3>Add a note</h3>
+      <form id="noteForm"><label>Title<input id="nTitle" required></label>
+      <div class="row2"><label>Class<input id="nCls" list="clsList" required></label><label>Kind<select id="nKind"><option value="note">Class notes</option><option value="key">Answer key</option><option value="study">Study sheet</option></select></label></div>
+      <label>Text<textarea id="nBody" required></textarea></label><button class="pri">Save note</button></form></div>
+  </div>
+
+  <div data-p="grades" class="cols" hidden>
+    <div><div class="avg" id="avgs"></div><div class="scroll"><table><thead><tr><th>Class</th><th>Assignment</th><th>Score</th><th>%</th><th></th></tr></thead><tbody id="gBody"></tbody></table></div><section class="trans" id="trans" hidden></section></div>
+    <div class="panel"><h3>Add a grade</h3>
+      <form id="gForm"><label>Assignment<input id="gName" required></label><label>Class<input id="gCls" list="clsList" required></label>
+      <div class="row2"><label>Points earned<input id="gScore" type="number" step="any" min="0" required></label><label>Out of<input id="gMax" type="number" step="any" min="1" required></label></div>
+      <button class="pri">Add grade</button></form></div>
+  </div>
+
+  <div data-p="learn" hidden>
+    <div class="lane" id="lane"></div>
+    <div class="panel" style="margin-top:16px"><h3>Add something to learn</h3>
+      <form id="lForm" class="row2"><label>Topic<input id="lTopic" required placeholder="Federalist No. 10"></label><label>Class<input id="lCls" list="clsList" required></label><button class="pri">Add topic</button></form></div>
+  </div>
+  <div data-p="practice" hidden>
+    <div class="filters" id="deckBar"></div>
+    <div class="fcwrap" id="fc"></div>
+  </div>
+  <div data-p="teach" class="teach" hidden>
+    <div class="tcards" id="tcards"></div>
+    <div class="panel chat"><h3 id="tname"></h3><div class="tmsgs" id="tmsgs" aria-live="polite"></div>
+      <div class="chips"><button data-q="Quiz me with 5 questions, one at a time, in the style of my class.">Quiz me</button><button data-q="Explain the hardest topic in this class simply.">Explain simply</button><button data-q="What should I study tonight, and in what order?">What to study</button><button data-q="Give me memory tricks for the terms I'm most likely to mix up.">Memory tricks</button></div>
+      <form id="tform"><input id="tq" placeholder="Ask a question…" autocomplete="off"><button class="pri" id="tsend">Ask</button></form>
+      <div class="vbar"><button type="button" id="mic" aria-pressed="false" hidden>Talk</button><button type="button" id="speak" aria-pressed="false" hidden>Read answers aloud</button><button type="button" id="research">Send to research</button></div>
+      <p class="fine" id="vnote" style="margin:0"></p>
+      <div class="reqs" id="reqs"></div></div>
+  </div>
+  <datalist id="clsList"></datalist>
+</div></section>
+
+<script>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.2});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+window.addEventListener('load',()=>{const S=window.__SNAP;if(!S)return;const t=new Date(),p=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());const st=new Date(t);st.setDate(t.getDate()-((t.getDay()+6)%7));const en=new Date(st);en.setDate(st.getDate()+6);
+const vals={ledDue:S.items.filter(i=>i.status!=='done'&&i.due>=ymd(st)&&i.due<=ymd(en)).length,ledKeys:S.notes.length,ledCls:new Set(S.items.map(i=>i.cls)).size};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(const [id,v] of Object.entries(vals)){const el=document.getElementById(id);if(!el)continue;if(reduce||!v){el.textContent=v;continue}let k=0;const n=40;const iv=setInterval(()=>{k++;el.textContent=Math.round(v*(1-Math.pow(1-k/n,3)));if(k>=n){el.textContent=v;clearInterval(iv)}},30)}})}</script>
+<script>window.__SNAP={"items": [{"cls": "AP Psychology", "created": "2026-12-08T16:45:03Z", "details": "24 questions. Mark the ones you missed and look up why.", "due": "2026-12-09", "key": "key-psych-practicemc", "status": "todo", "title": "Check Practice MC handout against the key", "id": "psych-practicemc"}, {"cls": "21st Century Literacy", "created": "2026-12-08T16:15:03Z", "details": "Chapter 3 quiz tomorrow. Your Reading Record has a Ch. 3 summary, vocab and themes to review.", "due": "2026-12-09", "key": "study-towm-ch3", "status": "todo", "title": "Read TOWM Ch. 3 for quiz", "id": "eng-ch3"}, {"cls": "AP Environmental Science", "created": "2026-12-08T16:10:06Z", "details": "Shows your Day 2 group.", "due": "2026-12-08", "link": "https://drive.google.com/file/d/1TYOOf7SUXqpOPMJNzZJinYb7xSkNhkk0/view", "status": "todo", "title": "Watch Tuesday 12/8 notes video (slides #20\u201326)", "id": "pop-video2"}, {"cls": "Government", "created": "2026-12-08T16:10:03Z", "details": "Constitutional Principles reading is section 1.3 of the textbook (short, about 2 pages). Study sheet is in Notes. Send me Unit 1 Study Guide questions #8\u201310 for a key.", "due": "2026-12-09", "key": "study-gov-13", "link": "https://docs.google.com/document/d/1wYftEf24BzJVirhDfa1X5T3j9en922Ll5zzhSb5W2kg/edit", "status": "todo", "title": "Read Topic 1.3 chapter + Unit 1 Study Guide #8\u201310", "id": "gov-13"}, {"cls": "Government", "created": "2026-12-08T16:10:00Z", "details": "Topic 1.2 article (Resources folder). Heat Check & Exit Ticket on it in class tomorrow. Study sheet is in Notes.", "due": "2026-12-09", "key": "study-gov-article", "link": "https://docs.google.com/document/d/1jJe5EUNUSKnFqyC7aeiue0E4PzSy71YvR-lb0DCiKiA/edit", "status": "todo", "title": "Read \"America's Democracy Is in Decline\"", "id": "gov-article"}, {"cls": "AP World History", "created": "2026-12-08T16:50:00Z", "details": "Sub day (teacher out). Topic 4.2 is Exploration: Causes and Events. Your Oceanic Connections notes cover a lot of it.", "due": "2026-12-08", "key": "key-world-oceanic", "status": "todo", "title": "Take the 4.2 quiz", "id": "world-42quiz"}, {"cls": "21st Century Literacy", "created": "2026-12-08T16:17:01Z", "details": "Prep materials are posted in Reference Docs. Final date not given; set it when you know.", "due": "2026-12-18", "key": "study-lit-rhet", "status": "todo", "title": "Study Final Rhetorical Devices (Reference Docs)", "id": "eng-rhet"}, {"cls": "21st Century Literacy", "created": "2026-12-08T16:15:02Z", "details": "Paired source picked: Bren\u00e9 Brown on Empathy (RSA Short). Full entry is in the key.", "due": "2026-12-08", "key": "key-lit-drt2", "link": "https://docs.google.com/document/d/1fpcCjspm1MistG6U-Z80PBf8cj8whGFHpXfPvYtpblk/edit", "status": "todo", "title": "Find a 2nd digital piece on Empathy for DRT #2", "id": "eng-drt2b"}, {"cls": "AP Psychology", "created": "2026-12-08T16:47:00Z", "details": "Must be complete when you walk in tomorrow. Use the Quizlet and the Study Guide KEY.", "due": "2026-12-09", "key": "study-psych-cognition", "link": "https://quizlet.com/1111681620/ap-psychology-unit-51-cognition-2025-dy-flash-cards/", "status": "todo", "title": "Finish Unit 5.1 terms packet before class", "id": "psych-terms"}, {"cls": "AP World History", "created": "2026-12-08T16:50:02Z", "details": "Send me the reading and I'll pull out the key points and answer any questions with it.", "due": "2026-12-08", "key": "study-world-43", "status": "todo", "title": "Complete the recommended 4.3 reading", "id": "world-43reading"}, {"cls": "AP Psychology", "created": "2026-12-08T16:45:04Z", "details": "Goes with the review packet from Friday. Answers are in DY's Cognition Study Guide KEY.", "due": "2026-12-09", "key": "study-psych-cognition", "link": "https://docs.google.com/document/d/1wOJWA6LWi499DZt2ribgL8lX5Tc_LtjzXyrGiJVV7Wg/edit", "status": "todo", "title": "Scenario/matching terms worksheet (review packet)", "id": "psych-worksheet"}, {"cls": "AP Environmental Science", "created": "2026-12-08T16:10:04Z", "details": "Your country is Germany (from the groups doc), so this video mainly shows how to do the calculations.", "due": "2026-12-07", "link": "https://drive.google.com/file/d/1IeomH2isJZ6ce7kpgmlfvrkmbEQ_uB7K/view", "status": "todo", "title": "Watch Monday 12/7 notes video (slides #13\u201319)", "id": "pop-video1"}, {"cls": "21st Century Literacy", "created": "2026-12-08T16:10:09Z", "details": "All 8 chapters are filled in. Swap \"Ch. X\" for page numbers and retype the paraphrased lines from the book.", "due": "2026-12-09", "link": "https://docs.google.com/document/d/1jhMDMHNLnRNgauU5UIUPyfHBCdA7Fp457Uu4D8dKwYQ/edit", "status": "todo", "title": "TOWM Reading Record: add page numbers + exact quotes", "id": "eng-towm"}, {"cls": "AP World History", "created": "2026-12-08T16:50:01Z", "details": "Topic 4.3 is the Columbian Exchange. Send me the notes or vocab list and I'll make a study sheet.", "due": "2026-12-08", "key": "study-world-43", "status": "todo", "title": "Copy 4.3 notes + work on vocab", "id": "world-43notes"}, {"cls": "AP Psychology", "created": "2026-12-08T16:45:02Z", "details": "Tomorrow: 60 multiple choice questions. Charge your computer! Best prep is testing yourself or teaching someone. Study plan and practice MC answers are in Notes.", "due": "2026-12-09", "key": "study-psych-cognition", "status": "todo", "title": "Unit 5.1 Cognition TEST (60 MC)", "id": "psych-cog-test"}, {"cls": "AP Environmental Science", "created": "2026-12-08T16:10:08Z", "details": "Ongoing homework. Due date not given, so change it when you know.", "due": "2026-12-11", "link": "https://docs.google.com/presentation/d/19LmKJW6TRRGvqgkxiNzJ_OfK6-M6IuqYFK1c9ueNNCA/edit", "status": "todo", "title": "Unit 4 Focus Questions", "id": "pop-fq"}, {"cls": "21st Century Literacy", "created": "2026-12-08T16:10:10Z", "details": "Entry #2 is done in the key. Entries 3\u201320 need the reflective questions from your teacher.", "due": "2026-12-11", "key": "key-lit-drt2", "link": "https://docs.google.com/document/d/1fpcCjspm1MistG6U-Z80PBf8cj8whGFHpXfPvYtpblk/edit", "status": "todo", "title": "Digital Reading Tracker entries 2\u201320", "id": "eng-tracker"}, {"cls": "Government", "created": "2026-12-08T16:10:02Z", "details": "You get ONE of the 4 questions. Answers to all four are in Notes; use yours. Due date not given, so change it if needed.", "due": "2026-12-09", "key": "key-gov-p2", "link": "https://docs.google.com/document/d/1nH67Dfr3X7yreqiatfZxYvKlvMdzk31VA2YmZfAch8c/edit", "status": "todo", "title": "Topic 1.2 Activity, Part 2: your assigned question", "id": "gov-act-p2"}, {"cls": "21st Century Literacy", "created": "2026-12-08T16:15:00Z", "details": "Practice for the final exam format. Study sheet linked.", "due": "2026-12-09", "key": "study-lit-rhet", "status": "todo", "title": "Practice Exam MC (final exam format)", "id": "eng-mcquiz"}, {"cls": "21st Century Literacy", "created": "2026-12-08T16:17:00Z", "details": "Agree/disagree style questions before TOWM. Due date not given; change it if needed.", "due": "2026-12-09", "key": "key-lit-anticip", "link": "https://docs.google.com/document/d/1_Wcwf_H5t_wiOq2WoA2pqvsdYWizm0YZ0L8dudCKCKc/edit", "status": "todo", "title": "21st C Lit Anticipation Guide Questionnaire", "id": "eng-anticip"}, {"cls": "AP World History", "created": "2026-12-08T16:10:11Z", "details": "Due TODAY in Classroom. Your during-reading answers are done. The last after-reading question is blank; the key has an answer for it plus a stronger version of the first one.", "due": "2026-12-08", "key": "key-world-oceanic", "status": "todo", "title": "4.2 Reading and ?'s: Origins of Oceanic Connections", "id": "world-oceanic"}, {"cls": "AP Environmental Science", "created": "2026-12-08T16:10:07Z", "details": "You're in Day 2 Group 1. Your group needs one graph from each country. Turn it in to the inbox.", "due": "2026-12-08", "key": "study-apes-germany", "link": "https://drive.google.com/file/d/1w-SVeSQwRtIjLQBe9050dUDVI1qbQP1I/view", "status": "todo", "title": "Power of the Pyramids: finish with group + turn in", "id": "pop-lab2"}, {"cls": "Government", "created": "2026-12-08T16:10:01Z", "details": "Write 2\u20133 sentences per value, then check against slides #17\u201322. Answer key is in Notes.", "due": "2026-12-08", "key": "key-gov-p1", "link": "https://docs.google.com/document/d/1nH67Dfr3X7yreqiatfZxYvKlvMdzk31VA2YmZfAch8c/edit", "status": "todo", "title": "Topic 1.2 Activity, Part 1: Core Democratic Values", "id": "gov-act-p1"}, {"cls": "21st Century Literacy", "created": "2026-12-08T16:15:01Z", "details": "Digital Reading Tracker entry #2. Likely \"The Danger of a Single Story\" (Chimamanda Ngozi Adichie TED talk). Check the title with your teacher's link.", "due": "2026-12-08", "key": "key-lit-drt2", "link": "https://docs.google.com/document/d/1fpcCjspm1MistG6U-Z80PBf8cj8whGFHpXfPvYtpblk/edit", "status": "todo", "title": "Add \"Danger\" to DRT #2 as first digital piece", "id": "eng-drt2a"}, {"cls": "AP Environmental Science", "created": "2026-12-08T16:10:05Z", "details": "Your country: GERMANY (3rd hour). Do the calculations and make its population pyramid graph. Send a photo of the Germany data page for the full math.", "due": "2026-12-08", "key": "study-apes-germany", "link": "https://docs.google.com/document/d/1OVil3cSu5VSuipAldlT1fbNLZ6Ha3tUC5COk5X9QsRk/edit", "status": "todo", "title": "Power of the Pyramids Day 1: calculations + population graph", "id": "pop-lab1"}], "notes": [{"body": "1. LIFE (9 upheld / A undermined)\nBoth scenarios are about whether the government protects people's access to clean, safe water, which is a basic necessity for staying healthy. The Bipartisan Infrastructure Law upheld the value of life by paying to replace lead pipes, while officials in Flint switched the water supply without treating it properly and poisoned residents. Together they show that government decisions about infrastructure decide whether people are protected from harm.\n\n2. INDIVIDUAL LIBERTY (2 upheld / C undermined)\nBoth scenarios involve the government trying to limit freedom of speech or the press and the Supreme Court deciding whether it can. In Mahanoy v. B.L., the Court ruled that a public school went too far by punishing a student for an off-campus Snapchat post. In the Pentagon Papers case, the government tried to stop newspapers from publishing (prior restraint), which undermined liberty until the Court overturned it.\n\n3. EQUALITY (3 upheld / G undermined)\nBoth scenarios are about whether a group of people is treated fairly under the law. The Pregnant Workers Fairness Act upholds equality by requiring employers to give pregnant workers reasonable accommodations so they keep the same job opportunities. The 2017 travel ban undermined equality by barring travelers based on their national origin and religion.\n\n4. PURSUIT OF HAPPINESS (4 upheld / K undermined)\nBoth scenarios deal with a person's right to make personal life choices that do not harm anyone else. Obergefell v. Hodges protected people's freedom to marry the person they choose. Andrew Johnson was forced to cut his dreadlocks or forfeit his wrestling match, which pressured him to give up a personal and cultural choice about his appearance that harmed no one.\n\n5. JUSTICE (11 upheld / B undermined)\nBoth scenarios are about whether the legal system follows fair procedures and gives punishments that fit the crime. The First Step Act upheld justice by reforming federal sentencing and expanding job training for prisoners. At Guant\u00e1namo Bay, suspects were held for years without charges or trials, which denied them due process.\n\n6. RULE OF LAW (7 upheld / D undermined)\nBoth scenarios involve whether the president has to follow the law like everyone else. Nixon undermined the rule of law by claiming executive privilege to keep the Watergate tapes from investigators. In United States v. Nixon, the Supreme Court made him turn the tapes over, which proved that no one, not even the president, is above the law.\n\n7. COMMON GOOD (6 upheld / H undermined)\nBoth scenarios are about whether leaders put the well-being of the whole community first. The CARES Act sent relief checks, unemployment aid and small-business loans to help the country get through COVID. The EpiPen price spike undermined the common good because a company raised the price of a life-saving medicine by over 400%, putting profit ahead of people's health.\n\n8. POPULAR SOVEREIGNTY (1 upheld / I undermined)\nBoth scenarios show whether the government respects the power of the people expressed through voting. Automatic voter registration and mail-in voting upheld popular sovereignty by making it easier for citizens to vote. Utah lawmakers undermined it by restricting a Medicaid expansion that the voters themselves had approved, which overrode the people's decision.\n\n9. MAJORITY RULE WITH MINORITY RIGHTS (8 upheld / E undermined)\nBoth scenarios are about whether the majority protects the rights and political voice of smaller groups. The Respect for Marriage Act makes sure same-sex and interracial couples keep legal recognition of their marriages in every state. Partisan and racial gerrymandering undermines this value because the group in power draws district lines that weaken the voting power of racial and ethnic minorities.\n\n10. DIVERSITY (5 upheld / J undermined)\nBoth scenarios are about whether government includes and values people from different backgrounds and viewpoints. Ketanji Brown Jackson's appointment added the first Black woman and a former public defender to the Supreme Court. The Tennessee House undermined diversity by expelling two Black lawmakers, which silenced them and the constituents they represented.\n\n11. PATRIOTISM (10 upheld / F undermined)\nBoth scenarios show whether people are loyal to their country and serve their fellow citizens. After 9/11, Americans showed patriotism by donating blood, volunteering and helping first responders. FBI agent Robert Hanssen undermined patriotism by selling classified U.S. intelligence to Russia and putting national security at risk.", "cls": "Government", "created": "2026-12-08T16:11:00Z", "kind": "key", "order": 1, "title": "Topic 1.2 Activity, Part 1: answer key", "id": "key-gov-p1"}, {"body": "WHAT HAPPENS\nAuthor Wes (around 1987): In fifth grade at Riverdale Country School, a wealthy private school in the Bronx. His best friend is Justin. He feels stuck between two worlds, rich classmates at school and his neighborhood at home, so he stops trying and his grades slip.\nOther Wes: Falls behind in school (fails sixth grade) and gets pulled into the drug trade in Baltimore, starting with small jobs for dealers. His older brother Tony, already in the street life, tells him to stay in school and not follow him.\n\nCHARACTERS TO KNOW\nJoy (author's mom), Justin (author's friend), Mary (other Wes's mom), Tony (other Wes's brother)\n\nBIG IDEAS / THEMES\n\u2022 Feeling like you don't belong pushes kids toward whoever accepts them\n\u2022 Mixed messages: Tony warns Wes off the streets while showing him the money and respect it brings\n\u2022 Both boys are at the same crossroads, but with different safety nets\n\nVOCAB\nLookout = someone who watches for police for dealers, often a kid's first job\nRiverdale Country School = expensive private school in the Bronx\n\nLIKELY QUIZ QUESTIONS\n\u2022 Why does the author struggle at Riverdale?\n\u2022 How does the other Wes get into the drug trade?\n\u2022 What advice does Tony give, and why doesn't it work?\n\u2022 How are the two Weses alike and different in this chapter?", "cls": "21st Century Literacy", "created": "2026-12-08T16:20:00Z", "kind": "study", "order": 5, "title": "TOWM Ch. 3 quiz review", "id": "study-towm-ch3"}, {"body": "QUESTION 1 (stronger version of what you wrote)\nThe text explains this to a large extent, because it shows that almost every tool Europeans used to cross oceans came from other cultures through trade. The astrolabe came from Greece and was refined in the Islamic world, the magnetic compass and rear-mounted rudder came from China, and lateen sails came from the Indian Ocean. Chinese and Arab cartographers made the maps, Ibn Majid wrote a guide to Indian Ocean routes, and Portuguese navigators worked with Jewish mathematicians to calculate latitude. These borrowed technologies let Iberians build caravels and carracks, sail around Africa directly to Asia, and later send Spanish galleons across the Pacific. The text is more limited in explaining how Asian and African traders' own patterns changed, since it focuses mostly on Europe.\n\nQUESTION 2: Economic cause and effect\nCause: The Ottoman Empire controlled trade between the Mediterranean and Asia and taxed luxury goods, which made spices and silk very expensive. Europeans, whose economies had recovered from the Black Death, wanted a direct sea route to Asia to cut out the Ottoman and Italian middlemen.\nEffect: The voyages created new economic systems, like joint-stock companies such as the Dutch East India Company, where many shareholders spread out the risk, and the Amsterdam Stock Exchange (1602). The Spanish also started a global silver trade, shipping American silver to China through the Philippines, which drove the world economy for two centuries.", "cls": "AP World History", "created": "2026-12-08T16:11:03Z", "kind": "key", "order": 4, "title": "Origins of Oceanic Connections: after-reading key", "id": "key-world-oceanic"}, {"body": "These are YOUR opinions, so change any number you actually disagree with. There's no wrong answer; the teacher uses them for discussion. Scale: 1 = strongly disagree, 3 = neutral, 5 = strongly agree.\n\n1. Success is mostly luck and circumstance, not hard work. \u2192 3\nBoth matter. Where you grow up gives some people a head start, but you still have to put in the work.\n\n2. All people deserve second (maybe third) chances. \u2192 4\nMost people make mistakes when they're young, and they can change if someone gives them the chance.\n\n3. Nature is more important than nurture. \u2192 2\nYour environment and the people around you shape who you become more than what you're born with.\n\n4. Violence is never a good solution. \u2192 4\nIt usually makes things worse, though self-defense can be an exception.\n\n5. One always has the potential to rise above their environment. \u2192 4\nIt's possible, but it's a lot harder for some people than others.\n\n6. For the most part, people do not change. \u2192 2\nPeople change all the time, especially when their situation or the people around them change.\n\n7. Family can always be turned to in times of trouble. \u2192 3\nFor a lot of people yes, but not everyone has a family that can help.\n\n8. People are more similar than different. \u2192 4\nMost people want the same basic things: safety, respect, and to take care of the people they love.\n\n9. Racism is mostly a result of ignorance/lack of education. \u2192 3\nIgnorance is a big part, but it's also built into systems and passed down.\n\n10. People's expectations of us shape our behaviors and attitudes. \u2192 5\nWhen people expect you to fail or succeed, you often start acting that way. That's a big theme in TOWM.", "cls": "21st Century Literacy", "created": "2026-12-08T16:55:01Z", "kind": "key", "order": 9, "title": "TOWM Anticipation Guide: suggested answers", "id": "key-lit-anticip"}, {"body": "YOUR ASSIGNMENT\nCountry: GERMANY. Day 2: your group needs one graph from each country.\n\nWHAT GERMANY'S PYRAMID SHOULD LOOK LIKE\n\u2022 Shape: constrictive (narrow bottom, widest in the middle-age bars, wide top). It looks more like a vase or urn than a pyramid.\n\u2022 Biggest bars: people around 55\u201365 (the baby boomers)\n\u2022 Small base: few young children because the birth rate is low\n\u2022 More women than men at the oldest ages because women live longer\n\nKEY FACTS (approximate, use your lab's data where it differs)\n\u2022 Demographic transition: Stage 4 (low birth rate, low death rate). The notes list Germany as a Stage 4 example.\n\u2022 Total fertility rate: about 1.4 children per woman, below replacement (2.1)\n\u2022 Life expectancy: about 81 years\n\u2022 Population: about 84 million, nearly flat; deaths outnumber births, so growth mostly comes from immigration\n\nWHY (connect to the notes)\nWomen have education and careers, family planning is available, raising kids is expensive, and there's a strong pension system so people don't need children to care for them.\n\nWHAT IT MEANS\nAn aging population means fewer workers paying for more retirees, labor shortages, and a reliance on immigration. Compare that to Nigeria (Stage 2, wide-base pyramid) or the U.S. (Stage 4 but closer to replacement).\n\nCALCULATIONS\nThe percent for each age bar = (people in that age group \u00f7 total population) \u00d7 100. Send me a photo of the Germany data page and I'll do every calculation for you.", "cls": "AP Environmental Science", "created": "2026-12-08T16:55:05Z", "kind": "study", "order": 12, "title": "Power of the Pyramids: Germany (your country)", "id": "study-apes-germany"}, {"body": "QUESTION 1: When one value breaks down, how does it affect the others?\nWhen one core democratic value breaks down, it usually drags other values down with it, because the values depend on each other. In the Flint water crisis (A), the main value harmed was Life, since residents were exposed to lead-poisoned water. But Equality was also harmed: Flint is a mostly Black, low-income city, and residents' complaints about the water were brushed off for months in a way that probably would not have happened in a wealthier community. This shows that when the government fails to protect one right, the people who already have the least power usually get hurt the most.\n\nQUESTION 2: Strong laws and courts, or active citizens?\nI think active, engaged citizens are more important, because laws and courts only work when people use them and demand that leaders follow them. The Pentagon Papers case only reached the Supreme Court because journalists chose to publish, and the Mahanoy case happened because a student and her family were willing to challenge the school. The post-9/11 response showed citizens protecting the common good without being forced to. Strong institutions matter, but without engaged citizens, laws like the Bipartisan Infrastructure Law would not get passed or enforced in the first place.\n\nQUESTION 3: What does it mean when a democracy can correct its own mistakes?\nWhen a democratic society can recognize and correct its own mistakes, it shows the system is working and that no person or government is above accountability. Watergate led to United States v. Nixon, which forced the president to obey the courts, and the Flint crisis led to investigations and new funding to replace lead pipes. These corrections help people keep trusting the government. If a society stops correcting its mistakes, abuses of power go unpunished, people lose faith in democracy, and leaders can take away rights without consequences.\n\nQUESTION 4: Which value is the foundation?\nI think the Rule of Law is the foundation that holds up all the other values, because every other right only matters if leaders have to obey the law that protects it. In United States v. Nixon, the Supreme Court made the president turn over the Watergate tapes, proving that even the most powerful person in the country is not above the law. If the rule of law breaks down, leaders could ignore court rulings and take away liberty, equality or justice whenever they wanted.", "cls": "Government", "created": "2026-12-08T16:11:01Z", "kind": "key", "order": 2, "title": "Topic 1.2 Activity, Part 2: all 4 questions (use yours)", "id": "key-gov-p2"}, {"body": "BIG IDEA\nAuthoritarian vs. constitutional government is about whether power is limited by law.\n\u2022 Authoritarian: unlimited power held by one leader or a small group, no accountability, dissent suppressed, no independent courts or free press, few guaranteed rights. Examples: absolute monarchy, dictatorship.\n\u2022 Constitutional (limited government): power is restricted by a written or unwritten constitution that defines powers, sets up institutions and lists rights the government can't violate. Purpose: prevent tyranny, protect liberty, give stable rules.\n\nTHE 7 PRINCIPLES (know a definition + an example for each)\n1. Popular sovereignty: power comes from the people; government rules by consent of the governed. Shown through elections and the people's power to amend the constitution.\n2. Federalism: power divided between the national government and state governments, both getting authority from the constitution. Example: national = defense, foreign policy; states = education, public health, local roads. Keeps power from piling up in one place.\n3. Republicanism (representative democracy): citizens elect representatives to make decisions for them, because direct democracy doesn't work in a big country. Representatives answer to voters through regular elections.\n4. Separation of powers: three branches with separate jobs. Legislative (Congress) makes laws, executive (President) enforces laws, judicial (courts) interprets laws. No one branch can make, enforce and judge the law alone.\n5. Checks and balances: each branch can limit the others.\n   \u2022 President vetoes a bill (executive checks legislative)\n   \u2022 Congress overrides a veto with a supermajority, two-thirds (legislative checks executive)\n   \u2022 Courts declare laws or presidential actions unconstitutional (judicial checks both)\n6. Protection of individual rights: a Bill of Rights lists freedoms the government can't take away: speech, religion, assembly, press, protection from unreasonable searches, due process.\n7. Rule of law: everyone, including the government, is subject to the same clear, public, equally applied laws. No exemptions for people in power.\n\nHOW THEY CONNECT TO TOPIC 1.2\nRule of law shows up in both lists; U.S. v. Nixon is the go-to example. Popular sovereignty links to the Utah Medicaid override. Protection of rights links to Mahanoy and the Pentagon Papers. Checks and balances explains why the Court could stop Nixon.\n\nEASY WAY TO REMEMBER\nWho holds power? The people (popular sovereignty) through elected reps (republicanism).\nHow is it split up? Across levels (federalism) and across branches (separation of powers).\nHow is it kept in line? Branches check each other, rights limit government, and no one is above the law.", "cls": "Government", "created": "2026-12-08T16:40:00Z", "kind": "study", "order": 3.5, "title": "Topic 1.3 Constitutional Principles: study sheet", "id": "study-gov-13"}, {"body": "Check this against the official list in Reference Docs. You got 20/26 on the pretest, so focus on the ones you don't recognize.\n\nTHE APPEALS\n\u2022 Ethos: credibility or character (\"As a doctor for 20 years...\")\n\u2022 Pathos: emotion (a sad story, a photo of a hungry child)\n\u2022 Logos: logic, facts, statistics (\"90% of students...\")\n\u2022 Kairos: timing; why this message matters right now\n\nREPETITION AND STRUCTURE\n\u2022 Anaphora: repeating words at the START of lines (\"We will fight... we will win... we will rise\")\n\u2022 Epistrophe: repeating words at the END of lines\n\u2022 Parallelism: similar grammar structure (\"easy come, easy go\")\n\u2022 Antithesis: opposites side by side (\"not because it is easy, but because it is hard\")\n\u2022 Chiasmus: reversed order (\"eat to live, not live to eat\")\n\u2022 Asyndeton: no conjunctions (\"I came, I saw, I conquered\")\n\u2022 Polysyndeton: extra conjunctions (\"and... and... and\")\n\u2022 Tricolon / rule of three: a list of three for rhythm\n\nCOMPARISONS\n\u2022 Simile: comparison with like or as\n\u2022 Metaphor: direct comparison without like or as\n\u2022 Analogy: extended comparison to explain an idea\n\u2022 Allusion: reference to a famous person, event, or work\n\u2022 Personification: human traits given to non-human things\n\nEXAGGERATION AND CONTRAST\n\u2022 Hyperbole: huge exaggeration (\"I've told you a million times\")\n\u2022 Understatement: making something seem smaller than it is\n\u2022 Irony: the opposite of what's expected (verbal, situational, dramatic)\n\u2022 Oxymoron: two opposite words together (\"jumbo shrimp\")\n\u2022 Paradox: a statement that seems contradictory but is true (\"less is more\")\n\u2022 Juxtaposition: placing two things side by side to show contrast\n\nWORD CHOICE AND SOUND\n\u2022 Diction: the author's word choice\n\u2022 Tone: the author's attitude\n\u2022 Imagery: details that appeal to the five senses\n\u2022 Alliteration: repeated beginning consonant sounds\n\u2022 Rhetorical question: asked for effect, not for an answer\n\nTEST TIP\nFor \"how does it impact the reader\": name the device, then say what it makes the reader feel or notice (emphasis, emotion, memorability, trust).", "cls": "21st Century Literacy", "created": "2026-12-08T16:55:02Z", "kind": "study", "order": 10, "title": "Rhetorical devices: final exam study sheet", "id": "study-lit-rhet"}, {"body": "Built from DY's Cognition Study Guide KEY. Same sections, same terms. The test is scenario \u2192 term, so learn the CLUE that gives each one away. Cover the right side and quiz yourself.\n\n\u2501\u2501 2.3 INTRO TO MEMORY, PART 1 \u2501\u2501\nSensory memory = brief first stage (iconic + echoic are both types)\nIconic = split-second VISUAL (flash of a license plate)\nEchoic = few-second SOUND (repeat the radio's last words without listening)\nShort-term = holds a few items briefly (phone number just long enough to dial)\nWorking memory = juggling several things at once (recipe + oven timer + conversation)\nLong-term = stored for years (grandma's wedding day)\nExplicit = facts/events you can state directly (date of the Declaration)\n   Episodic = personal event (day you adopted your puppy)\n   Semantic = general fact (triangle has 3 sides)\nImplicit = hard to put into words (balancing a bike)\n   Procedural = skills/how-to (fingers find the piano keys)\nProspective = remembering to do something LATER (take medicine tonight)\n\n\u2501\u2501 2.3 INTRO TO MEMORY, PART 2 \u2501\u2501\nMemory = the whole system (riding a bike + song lyrics + breakfast + laundry later)\nEncoding = getting info IN; failure = never paid attention (neighbor's name)\nStorage = keeping it (locker combo still there after 10 years)\nRetrieval = getting it OUT (answering trivia)\nAutomatic processing = no effort (color of your first car)\nEffortful processing = hard work (hours of flashcards and mnemonics)\nStructural = how it LOOKS (\"cat\" has 3 letters), shallowest\nPhonemic = how it SOUNDS (French pronunciation)\nSemantic = MEANING, relate it to your life, deepest and best\nCentral executive = boss that coordinates the parts (picture the route + count blocks)\nPhonological loop = inner voice repeating (silently repeating a grocery list)\nVisuospatial sketchpad = mental images (rotating puzzle pieces in your head)\nLong-term potentiation = synapses get stronger with practice (guitar chords)\n\n\u2501\u2501 2.4 ENCODING MEMORIES \u2501\u2501\nChunking = group into sets (digits in threes)\nMnemonic device = memory trick (SOH CAH TOA)\nMethod of loci = place items along a familiar route\nSerial position effect = remember start + end, forget middle\n   Primacy = the FIRST items\n   Recency = the LAST items (still in short-term)\nMassed practice = cramming (5 straight hours)\nDistributed practice = small sessions over days\nSpacing effect = WHY spaced studying wins long-term\n\n\u2501\u2501 2.5 STORING MEMORIES \u2501\u2501\nRetrograde amnesia = lose memories from BEFORE the injury (look back)\nAnterograde amnesia = can't make NEW memories (hippocampus damage)\nMemory consolidation = sleep locks in new learning\nFlashbulb memory = vivid memory of where you were for big news\nInfantile amnesia = no memories before about age 3\nAlzheimer's = steady neurodegenerative memory decline\nHSAM (Highly Superior Autobiographical Memory) = remembers every day for years, rare\n\n\u2501\u2501 2.6 RETRIEVING MEMORIES \u2501\u2501\nRecall = produce it with no help (essay)\nRecognition = pick it from options (lineup, multiple choice)\nRetrieval cue = a trigger brings it back (perfume \u2192 grandma)\nContext-dependent = same PLACE helps (test in the room you studied)\nState-dependent = same BODY state helps (tired then, tired now)\nMood-congruent = mood pulls up matching memories (sad \u2192 sad memories)\nTesting effect = self-quizzing beats rereading\nMetacognition = thinking about your own thinking (is highlighting working?)\n\n\u2501\u2501 2.7 FORGETTING \u2501\u2501\nForgetting curve = fast forgetting at first, then levels off\nStorage decay = fades from not using it (old algebra)\nEncoding failure = never stored it (details on a penny)\nProactive interference = OLD blocks NEW (old phone number pops up)\nRetroactive interference = NEW blocks OLD (Spanish blocks French)\nMisinformation effect = false details from others get added in\nSource amnesia = right memory, wrong source (read it, think a friend said it)\nMemory construction = mixing in details from another time (storm from a different trip)\nImagination inflation = imagining it makes you believe it happened\nTip-of-the-tongue = know it but can't pull it up\nRepression = Freud's idea of blocking trauma (ego defense)\n\n\u2501\u2501 2.2 THINKING, PART 1 \u2501\u2501\nCognition = all thinking, knowing, remembering, communicating\nConcept = mental grouping (birds: robin, eagle, penguin)\nPrototype = best example (your family sedan = \"car\")\nAssimilation = fit new thing into old schema (moose = \"big cow\")\nAccommodation = change the schema (make a new \"moose\" category)\nConvergent thinking = narrow down to ONE answer (multiple choice)\nDivergent thinking / creativity = many new ideas (uses for a paper clip, the mural)\nMental set = stuck on what worked before (pulling a \"Push\" door)\nFunctional fixedness = can only see an object's usual use (shoe as hammer)\n\n\u2501\u2501 2.2 THINKING, PART 2 \u2501\u2501\nAlgorithm = step-by-step, guaranteed (try every lock combination)\nHeuristic = mental shortcut (check usual key spots first)\nAvailability heuristic = judge by what comes to mind easily (plane crash news)\nRepresentativeness heuristic = judge by stereotype (sweater + glasses = librarian)\nGambler's fallacy = \"I'm due\" after a streak\nSunk-cost fallacy = keep going because you already paid\nFraming = wording changes the choice (90% lean vs 10% fat)\nPriming = earlier exposure speeds a response (\"yellow\" \u2192 \"banana\")\nExecutive functions = planning, time management, self-control\n\n\u2501\u2501 HOW TO STUDY TONIGHT (from the study guide) \u2501\u2501\n1. Do the study guide like a test: cover the answers.\n2. Any section you miss, review it, then retry it LATER.\n3. Use the Quizlet for terms; the practice MC key is in Notes.\nTeacher's KEY: https://docs.google.com/document/d/1wOJWA6LWi499DZt2ribgL8lX5Tc_LtjzXyrGiJVV7Wg/edit", "cls": "AP Psychology", "created": "2026-12-08T17:00:00Z", "kind": "study", "order": 5.5, "title": "Unit 5.1 Cognition test: study sheet (matches DY's study guide)", "id": "study-psych-cognition"}, {"body": "REFLECTIVE QUESTION\nCopy the exact question your teacher gave for #2. These answers fit a question about stereotypes, empathy, or understanding people who are different from you.\n\nJOURNAL: WHAT DO YOU THINK?\nI think most people judge others based on one small piece of information, like where they're from or how they look, without even realizing it. I've done it too: it's easy to assume you know someone before you've heard their side. Working with a lot of different people at my job has shown me that the person you assumed was one way usually turns out to be way more complicated. Empathy starts when you actually listen to someone's full story.\n\nTITLE OF DIGITAL MEDIA\n\"The Danger of a Single Story\" by Chimamanda Ngozi Adichie (TEDGlobal, 2009)\nhttps://www.ted.com/talks/chimamanda_ngozi_adichie_the_danger_of_a_single_story\n\nMAIN IDEA + POWERFUL LINE\nAdichie argues that when we only hear one story about a person, place or group, we end up with stereotypes that are incomplete instead of the full truth. She shares how her American college roommate pitied her and assumed things about Africa, and admits she did the same thing to Mexicans after only seeing news about immigration. She also explains that power decides whose stories get told. Powerful line: create a single story by showing \"a people as one thing, as only one thing, over and over again.\" What spoke to me is that she admits she fell for single stories too, so it's something everyone has to work on.\n\nHOW DOES THE SPEAKER'S STYLE IMPACT THE MEANING?\nAdichie uses personal anecdotes and humor instead of statistics, which is mostly pathos. Telling stories about her own life makes the audience connect with her, and it proves her point: hearing her full story breaks the single story people might have had about her.\n\nPAIRED DIGITAL SOURCE (EMPATHY)\n\"Bren\u00e9 Brown on Empathy\" (RSA Shorts, animated, about 3 minutes)\nhttps://archive.org/details/rsa-Brene_Brown_on_Empathy\n\nMAIN IDEA + POWERFUL LINE (PAIRED SOURCE)\nBrown explains the difference between empathy and sympathy. Empathy means feeling with someone: taking their perspective, not judging, and recognizing their emotion. Sympathy is feeling sorry for someone from a distance, often starting with \"at least...\" Powerful line: \"Empathy fuels connection. Sympathy drives disconnection.\" It connects to Adichie because her roommate felt sympathy and pity for her, not empathy. Both sources show that really connecting with someone means seeing them as a full person.", "cls": "21st Century Literacy", "created": "2026-12-08T16:55:00Z", "kind": "key", "order": 8, "title": "Digital Reading Tracker #2: answer key", "id": "key-lit-drt2"}, {"body": "WHO / WHERE IT'S FROM\nJamie Fly and Yana Gorokhovskaia, June 1, 2026. Uses two sources: Freedom House's \"Freedom in the World 2026\" report and the Kettering Foundation + Gallup \"Democracy for All Project\" survey.\n\nMAIN CLAIM (thesis)\nMost Americans still say democracy is the best system, but over half think it's performing poorly. Real problems are causing that: congressional gridlock, unequal justice, and weaker anticorruption safeguards. The fix the authors push: get 18\u201329-year-olds involved.\n\nKEY NUMBERS\n\u2022 Over half say Congress is performing poorly; 46% say the executive branch isn't meeting expectations\n\u2022 Only 22% think \"equality under the law\" is upheld in practice\n\u2022 80% of people 65+ say democracy is the best form of government vs. only 53% of 18\u201329-year-olds\n\u2022 Youth turnout: 42% in 2024, down from 48% in 2020 and about 50% before that\n\u2022 Silver lining: 30% of young people already take part in community groups, and 40% more want to\n\nPROBLEM 1: GRIDLOCK IN CONGRESS\nPartisan polarization leads to obstruction, late appropriations, partial government shutdowns, and trouble choosing a Speaker. Gridlock has replaced deliberation and compromise.\n\nPROBLEM 2: UNEQUAL RULE OF LAW\nShortage of public defenders, heavy use of plea bargaining, long pretrial detention for people who can't pay bail, and mandatory sentencing lead to high incarceration, especially for minorities. Meanwhile, impunity for the wealthy and powerful is growing:\n\u2022 2024 Supreme Court ruling limited charging officials for gifts after an official act\n\u2022 2024 Supreme Court ruling expanded presidential immunity\n\u2022 Biden's preemptive pardons for family members and others\n\u2022 Trump pardoning politicians and people convicted of financial crimes and corruption, and cutting anticorruption staff\nResult: people feel there's one system for elites and another for everyone else. Authors say this isn't only a left or right problem; it needs bipartisan fixes.\n\nSOLUTIONS\n\u2022 Create pathways for young people to participate and lead\n\u2022 Fight manipulation on social media, where people get political info\n\u2022 Bipartisan approaches so democracy \"delivers results\"\n\nVOCAB\nAppropriations = agreements to approve federal funding\nGridlock = so divided nothing gets done\nDeliberation = reasoned debate and discussion\nIncarceration = time in jail\nImpunity = freedom from penalty\nPardon = legal forgiveness of a crime\nBipartisan = involving both major parties\n\nCONNECT TO CORE DEMOCRATIC VALUES\nRule of Law (immunity, pardons, \"no one above the law\"), Equality and Justice (unequal criminal justice outcomes), Popular Sovereignty (falling youth turnout), Common Good (Congress failing to deliver).", "cls": "Government", "created": "2026-12-08T16:11:02Z", "kind": "study", "order": 3, "title": "Study sheet: \"America's Democracy Is in Decline\" (Heat Check prep)", "id": "study-gov-article"}, {"body": "Compare to the 4.3 notes your teacher posted and add anything missing.\n\nWHAT IT IS\nThe Columbian Exchange is the transfer of plants, animals, diseases, and people between the Americas (New World) and Afro-Eurasia (Old World) after Columbus's voyage in 1492.\n\nAMERICAS \u2192 AFRO-EURASIA\nMaize (corn), potatoes, tomatoes, cassava, cacao, tobacco, chili peppers, squash, beans\nEffect: Potatoes and maize were high-calorie and grew in poor soil, so populations grew in Europe, Africa and China.\n\nAFRO-EURASIA \u2192 AMERICAS\nHorses, cattle, pigs, sheep, chickens, wheat, rice, sugarcane, coffee, bananas\nEffect: Horses changed life for Plains peoples (hunting, warfare). Livestock and cash crops changed the land.\n\nDISEASES\nSmallpox, measles, influenza and malaria killed huge numbers of Indigenous people, who had no immunity. Many died before Europeans even arrived in their area. This is called the Great Dying; up to about 90% of some populations died.\n\nPEOPLE\nThe labor shortage from the Great Dying plus the sugar plantation system led to the Atlantic slave trade. Millions of enslaved Africans were forced to the Americas.\n\nENVIRONMENTAL CHANGES\nForests were cleared for plantations; invasive species and livestock overgrazed land; monoculture farming wore out soil.\n\nVOCAB\nColumbian Exchange: the transfer described above\nGreat Dying: mass death of Indigenous Americans from disease\nCash crop: crop grown to sell for profit (sugar, tobacco, cotton)\nPlantation: large farm growing one cash crop with forced labor\nAtlantic slave trade: forced movement of Africans to the Americas\nInvasive species: plant or animal that spreads in a new environment and harms it\nImmunity: the body's resistance to a disease\n\nAP TIP\nCause: European exploration connected the hemispheres for the first time. Effects: demographic (population boom in Afro-Eurasia, collapse in the Americas), economic (plantations, slave trade), environmental (land use changes).", "cls": "AP World History", "created": "2026-12-08T16:55:04Z", "kind": "study", "order": 11, "title": "4.3 Columbian Exchange: notes + vocab", "id": "study-world-43"}, {"body": "Practice MC handout from class (answers posted by Ms. DeYoung)\n\n1. c\n2. c\n3. a (because of automatic processing)\n4. e\n5. a\n6. a\n7. d\n8. e\n9. e\n10. a\n11. c\n12. d\n13. a\n14. e\n15. d\n16. b\n17. c\n18. a\n19. d\n20. e\n21. d\n22. a\n23. b\n24. a\n\nTip: don't just check letters. For any you missed, find the term on the Quizlet and figure out why the right answer is right.", "cls": "AP Psychology", "created": "2026-12-08T16:45:00Z", "kind": "key", "order": 6, "title": "Cognition Practice MC answers (teacher's key)", "id": "key-psych-practicemc"}, {"body": "WHAT HAPPENS\nAuthor Wes: After his father's death, his mother Joy moves the family from Maryland to the Bronx to live with his grandparents. The Bronx in the 1980s is hit by the crack epidemic and violence, so his family watches him closely.\nOther Wes: Around age 8 in Baltimore, he's already getting into fights and has his first run-in with police. His older brother Tony is deep into street life and becomes a big influence.\n\nKEY PEOPLE\nJoy, the author's grandparents, Mary (other Wes's mom), Tony (his brother)\n\nBIG IDEAS\n\u2022 Environment matters: Joy moves her kids away from danger; the other Wes stays surrounded by it\n\u2022 Older role models shape younger kids, for better or worse\n\u2022 Foreshadowing: police involvement this young hints at what's ahead\n\nVOCAB\nCrack epidemic = fast spread of crack cocaine through U.S. cities in the 1980s\nStreet code = unwritten rules of the neighborhood, like never backing down", "cls": "21st Century Literacy", "created": "2026-12-08T16:55:03Z", "kind": "study", "order": 4.9, "title": "TOWM Ch. 2 quiz review (make-up)", "id": "study-lit-ch2"}], "learn": [{"cls": "AP Psychology", "created": "2026-12-08T16:45:05Z", "status": "new", "topic": "Thinking: heuristics, algorithms, biases, prototypes", "id": "l-psych-think"}, {"cls": "AP Psychology", "created": "2026-12-08T16:25:00Z", "status": "learning", "topic": "Memory: encoding, storage, retrieval, forgetting", "id": "l-psych"}, {"cls": "Government", "created": "2026-12-08T16:12:01Z", "status": "new", "topic": "Constitutional principles (Topic 1.3)", "id": "l-const"}, {"cls": "AP Psychology", "created": "2026-12-08T16:45:06Z", "status": "new", "topic": "Language development", "id": "l-psych-lang"}, {"cls": "AP World History", "created": "2026-12-08T16:12:03Z", "status": "learning", "topic": "Maritime tech diffusion + joint-stock companies", "id": "l-oceanic"}, {"cls": "Government", "created": "2026-12-08T16:12:00Z", "status": "learning", "topic": "11 Core Democratic Values + examples", "id": "l-cdv"}, {"cls": "Business", "created": "2026-12-08T16:12:05Z", "status": "new", "topic": "Reselling basics: margins, pricing, sourcing", "id": "l-biz"}, {"cls": "AP Environmental Science", "created": "2026-12-08T16:12:02Z", "status": "new", "topic": "Reading population pyramids", "id": "l-pyramids"}, {"cls": "21st Century Literacy", "created": "2026-12-08T16:12:04Z", "status": "learning", "topic": "Literary devices (symbolism, irony, foreshadowing)", "id": "l-lit"}, {"cls": "21st Century Literacy", "created": "2026-12-08T16:17:02Z", "status": "new", "topic": "Rhetorical devices for the final", "id": "l-rhet"}], "updated": "Dec 8, 2026"};</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const todayS=()=>ymd(new Date());
+const fmt=s=>s?parse(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'';
+const HUES=['#2440d8','#e0662b','#13915a','#b8336a','#7a4fd6','#0f8ea8','#c99a00'];
+const S={items:[],notes:[],grades:[],learn:[],transcript:[],hwF:'open',noteF:'all',wk:0,db:null,canWrite:true};
+const colorOf=c=>{const all=[...new Set([...S.items,...S.notes,...S.grades,...S.learn].map(x=>x.cls).filter(Boolean))].sort();return HUES[Math.max(0,all.indexOf(c))%HUES.length]};
+const setStatus=t=>{$('#status').textContent=t;$('#status').hidden=!t};
+
+function weekStart(off){const d=new Date();d.setHours(0,0,0,0);const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow+off*7);return d}
+function renderWeek(){
+  const st=weekStart(S.wk),t=todayS(),days=[];
+  for(let i=0;i<7;i++){const d=new Date(st);d.setDate(st.getDate()+i);days.push(ymd(d))}
+  $('#weekTitle').textContent=S.wk===0?'This week':'Week of '+parse(days[0]).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  $('#week').innerHTML=days.map(ds=>{const its=S.items.filter(x=>x.due===ds);const d=parse(ds);
+    return `<div class="day${ds===t?' today':''}"><h3>${d.toLocaleDateString(undefined,{weekday:'short'})}<b>${d.getDate()}</b></h3>${its.map(x=>`<button class="chip${x.status==='done'?' done':''}" style="--c:${colorOf(x.cls)}" data-jump="${esc(x.id)}">${esc(x.title)}<small>${esc(x.cls)}</small></button>`).join('')}</div>`}).join('');
+}
+function renderStats(){const t=todayS(),st=ymd(weekStart(0)),en=ymd(new Date(weekStart(0).getTime()+6*864e5));
+  $('#sLate').textContent=S.items.filter(x=>x.status!=='done'&&x.due&&x.due<t).length;
+  $('#sWeek').textContent=S.items.filter(x=>x.status!=='done'&&x.due>=st&&x.due<=en).length;
+  $('#sDone').textContent=S.items.filter(x=>x.status==='done').length;
+  $('#clsList').innerHTML=[...new Set([...S.items,...S.notes,...S.grades,...S.learn].map(x=>x.cls).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+}
+function filterBar(el,cur,opts,key){el.innerHTML=opts.map(([v,l])=>`<button data-f="${esc(v)}" aria-pressed="${v===cur}">${esc(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('[data-f]');if(b){S[key]=b.dataset.f;render()}}}
+function renderHW(){const t=todayS();
+  const classes=[...new Set(S.items.map(x=>x.cls))].sort();
+  filterBar($('#hwFilters'),S.hwF,[['open','To do'],['done','Done'],['all','All'],...classes.map(c=>['c:'+c,c])],'hwF');
+  let its=S.items.slice();
+  if(S.hwF==='open')its=its.filter(x=>x.status!=='done');else if(S.hwF==='done')its=its.filter(x=>x.status==='done');else if(S.hwF.startsWith('c:'))its=its.filter(x=>x.cls===S.hwF.slice(2));
+  its.sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+  $('#hwList').innerHTML=its.length?its.map(x=>{const late=x.status!=='done'&&x.due&&x.due<t;
+    return `<div class="item${x.status==='done'?' done':''}" id="it-${esc(x.id)}" style="--c:${colorOf(x.cls)}"><input type="checkbox" data-tog="${esc(x.id)}" ${x.status==='done'?'checked':''} ${S.canWrite?'':'disabled'} aria-label="Mark done"><div><h4>${esc(x.title)}</h4><div class="meta"><span>${esc(x.cls)}</span><span class="${late?'lt':''}">${late?'Late · ':''}Due ${esc(fmt(x.due))}</span></div>${x.details?`<p class="det">${esc(x.details)}</p>`:''}${(x.key||/^https:\/\//.test(x.link||''))?`<div class="links">${x.key?`<a class="k" href="#${esc(x.key)}">Answer key →</a>`:''}${/^https:\/\//.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open assignment ↗</a>`:''}</div>`:''}</div>${S.canWrite?`<button class="x" data-del="items/${esc(x.id)}" aria-label="Delete">✕</button>`:'<span></span>'}</div>`}).join(''):`<div class="empty">${S.hwF==='open'?'Nothing to do. Add your next assignment on the right.':'Nothing here yet.'}</div>`;
+}
+function renderNotes(){
+  const classes=[...new Set(S.notes.map(x=>x.cls))].sort();
+  filterBar($('#noteFilters'),S.noteF,[['all','All'],['key','Answer keys'],['study','Study sheets'],['note','Class notes'],...classes.map(c=>['c:'+c,c])],'noteF');
+  let ns=S.notes.slice();
+  if(['key','study','note'].includes(S.noteF))ns=ns.filter(x=>x.kind===S.noteF);else if(S.noteF.startsWith('c:'))ns=ns.filter(x=>x.cls===S.noteF.slice(2));
+  ns.sort((a,b)=>(a.order??99)-(b.order??99)||String(b.created||'').localeCompare(String(a.created||'')));
+  const kl={key:'Answer key',study:'Study sheet',note:'Notes'};
+  $('#noteList').innerHTML=ns.length?ns.map(x=>`<article class="note" id="${esc(x.id)}" style="--c:${colorOf(x.cls)}"><header><div><h4>${esc(x.title)}</h4><div class="meta" style="margin-top:4px"><span class="tag">${esc(x.cls)}</span><span class="tag${x.kind==='key'?' key':''}">${esc(kl[x.kind]||'Notes')}</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap">${cardsOf(x).length>=4?`<button data-practice="${esc(x.id)}">Flashcards</button>`:''}<button data-copy="${esc(x.id)}">Copy</button>${S.canWrite?`<button class="x" data-del="notes/${esc(x.id)}" aria-label="Delete">✕</button>`:''}</div></header><p class="body">${esc(x.body).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.length>60?u.slice(8,60)+'…':u.slice(8)}</a>`)}</p></article>`).join(''):'<div class="empty">No notes yet. Save class notes or an answer key on the right.</div>';
+}
+function renderGrades(){
+  const by={};S.grades.forEach(g=>{(by[g.cls]=by[g.cls]||{e:0,m:0});by[g.cls].e+=+g.score||0;by[g.cls].m+=+g.max||0});
+  $('#avgs').innerHTML=Object.keys(by).length?Object.entries(by).map(([c,v])=>`<div style="border-left:5px solid ${colorOf(c)}"><span>${esc(c)}</span><b>${v.m?(v.e/v.m*100).toFixed(1):'–'}%</b></div>`).join(''):'';
+  $('#gBody').innerHTML=S.grades.length?S.grades.map(g=>`<tr><td>${esc(g.cls)}</td><td>${esc(g.name)}</td><td class="n">${esc(g.score)} / ${esc(g.max)}</td><td class="n">${g.max?(g.score/g.max*100).toFixed(0):'–'}%</td><td>${S.canWrite?`<button class="x" data-del="grades/${esc(g.id)}" aria-label="Delete">✕</button>`:''}</td></tr>`).join(''):'<tr><td colspan="5"><div class="empty">No grades yet. Add one when you get something back.</div></td></tr>';
+}
+const GP={'A':4,'A-':3.7,'B+':3.3,'B':3,'B-':2.7,'C+':2.3,'C':2,'C-':1.7,'D+':1.3,'D':1,'D-':0.7,'E':0,'F':0};
+const termKey=t=>{const [y,p]=String(t).split(' ');return y+({YR:'4',T3:'3',T2:'2',T1:'1'}[p]||'0')};
+function gpaOf(rows){let q=0,c=0;rows.forEach(r=>{if(r.final in GP&&+r.credit>0){q+=GP[r.final]*r.credit;c+=+r.credit}});return c?q/c:null}
+function renderTranscript(){const doc=S.transcript.find(d=>d.id==='history');const el=$('#trans');
+  if(!doc||!Array.isArray(doc.rows)){el.hidden=true;return}el.hidden=false;
+  const rows=doc.rows,terms=[...new Set(rows.map(r=>r.term))].sort((a,b)=>termKey(b).localeCompare(termKey(a)));
+  const cum=gpaOf(rows),cred=rows.filter(r=>r.final&&r.final!=='E'&&r.final!=='F').reduce((s,r)=>s+(+r.credit||0),0);
+  el.innerHTML=`<h3>Transcript</h3><div class="avg"><div><span>Unweighted GPA</span><b>${cum!=null?cum.toFixed(2):'–'}</b></div>${doc.schoolGpa?`<div><span>${esc(doc.schoolGpaLabel||'School GPA')}</span><b>${esc(doc.schoolGpa)}</b></div>`:''}<div><span>Credits earned</span><b>${cred.toFixed(2).replace(/\.?0+$/,'')}</b></div></div>`+
+  terms.map(t=>{const rs=rows.filter(r=>r.term===t),g=gpaOf(rs);return `<div class="term"><h4><span>${esc(t)}</span><span>${g!=null?'GPA '+g.toFixed(2):''}</span></h4><div class="scroll"><table><tbody>${rs.map(r=>`<tr><td>${esc(r.name)}${r.ap?'<span class="ap">AP</span>':''}</td><td class="n">${esc(r.credit)} cr</td><td class="gl${/^[DEF]/.test(r.final)?' lo':''}">${esc(r.final)}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')+
+  `<p class="fine">Unweighted GPA is worked out here from final letter grades (A = 4.0 … D- = 0.7, credit-weighted; CR classes don't count). ${doc.note?esc(doc.note):''}</p>`}
+function renderLearn(){const cols=[['new','To learn'],['learning','Learning'],['got','Got it']];
+  $('#lane').innerHTML=cols.map(([k,l])=>{const xs=S.learn.filter(x=>(x.status||'new')===k);return `<div><h4>${l} · ${xs.length}</h4><div class="list">${xs.map(x=>`<div class="item" style="--c:${colorOf(x.cls)};grid-template-columns:minmax(0,1fr) auto"><div><h4>${esc(x.topic)}</h4><div class="meta">${esc(x.cls)}</div></div><div style="display:flex">${S.canWrite&&k!=='new'?`<button class="x" data-mv="${esc(x.id)}" data-to="${k==='got'?'learning':'new'}" aria-label="Move back">←</button>`:''}${S.canWrite&&k!=='got'?`<button class="x" data-mv="${esc(x.id)}" data-to="${k==='new'?'learning':'got'}" aria-label="Move forward">→</button>`:''}</div></div>`).join('')||'<div class="empty">Nothing here</div>'}</div></div>`}).join('');
+}
+function renderKeys(){const ks=S.notes.filter(n=>n.kind==='key'||n.kind==='study').sort((a,b)=>(a.order??99)-(b.order??99));
+  $('#keybar').hidden=!ks.length;
+  $('#keybar').innerHTML='<span>Answer keys</span>'+ks.map(n=>`<a href="#${esc(n.id)}" style="--c:${colorOf(n.cls)}">${esc(n.cls)}: ${esc(n.title.replace(/\s*\(.*\)\s*$/,'').replace(/:\s*(answer key|after-reading key)$/i,''))}</a>`).join('')}
+const TEACHERS=[
+ {id:'jarvis',name:'Jarvis',cls:'All classes',focus:'Liam\'s personal school assistant across every class: keeping him on top of what is due, planning what to do next, teaching any topic, and quizzing him. Classes: Government, AP World History, 21st Century Literacy, AP Environmental Science, AP Psychology, plus his reselling business'},
+ {id:'gov',name:'Ms. Civic',cls:'Government',focus:'Unit 1: core democratic values, essential features of democracy, constitutional principles (Topics 1.2 and 1.3), and the article "America\'s Democracy Is in Decline" for the Heat Check'},
+ {id:'world',name:'Mr. Atlas',cls:'AP World History',focus:'Unit 4 (1450 to 1750): maritime technology, causes and events of exploration (4.2), the Columbian Exchange (4.3), joint-stock companies'},
+ {id:'lit',name:'Ms. Page',cls:'21st Century Literacy',focus:'The Other Wes Moore chapter by chapter, rhetorical devices for the final, literary devices, and the Digital Reading Tracker'},
+ {id:'apes',name:'Dr. Terra',cls:'AP Environmental Science',focus:'Unit 4 Human Populations: population pyramids (the student\'s lab country is Germany), demographic transition stages, fertility and mortality factors, carrying capacity'},
+ {id:'psych',name:'Dr. Mind',cls:'AP Psychology',focus:'Unit 5.1 Cognition: memory types, encoding, storage, retrieval, forgetting, thinking, heuristics and biases. The unit test is 60 multiple-choice questions that give a scenario and ask for the term'},
+ {id:'biz',name:'Coach Ledger',cls:'Business',focus:'Running and growing the student\'s own reselling business, which he wants to build a website for: sourcing inventory, pricing and profit margins (sale price minus item cost, fees and shipping), selling platforms, listings and photos, customer service, tracking money and basic taxes, branding, and turning it into a real business. Give practical step-by-step advice with real numbers, and teach business terms as they come up'}];
+S.tid='jarvis';S.chat={};S.requests=[];let tBusy=false,speakOn=false,TT=null,D=null,listening=false,wasListening=false,vbase='';
+const cl=window.claude;
+if(cl?.use){cl.use('tts').then(t=>{TT=t;if(t)$('#speak').hidden=false}).catch(()=>{});
+ cl.use('dictation').then(d=>{D=d;if(!d){$('#vnote').textContent='Voice input works in Chrome or the Claude app.';return}$('#mic').hidden=false;
+  d.onPartial(({text})=>{$('#tq').value=(vbase+' '+text).trim()});
+  d.onFinal(({text})=>{vbase=(vbase+' '+text).trim();$('#tq').value=vbase});
+  d.onState(({state})=>{listening=state==='listening';$('#mic').textContent=listening?'Stop & send':'Talk';$('#mic').setAttribute('aria-pressed',listening);
+   if(!listening&&wasListening){const v=$('#tq').value.trim();$('#tq').value='';vbase='';if(v)ask(v)}wasListening=listening})}).catch(()=>{})}
+$('#mic').onclick=()=>{if(!D)return;if(listening){D.stop().catch(()=>{})}else{vbase='';$('#tq').value='';D.start().catch(e=>{$('#vnote').textContent=e&&e.code==='not_granted'?'Microphone is off for this page. Type instead, or allow it in the page permissions.':'Could not start the mic. Try again.'})}};
+$('#speak').onclick=()=>{speakOn=!speakOn;$('#speak').setAttribute('aria-pressed',speakOn);if(!speakOn&&TT)TT.stop?.()};
+$('#research').onclick=async()=>{const t=TEACHERS.find(x=>x.id===S.tid);const typed=$('#tq').value.trim();const last=[...(S.chat[t.id]||[])].reverse().find(m=>m.role==='me');const text=typed||last?.text;
+ if(!text){$('#vnote').textContent='Ask or type a question first, then send it to research.';return}
+ if(!S.db){$('#vnote').textContent='Research requests save when you are signed in to Claude.';return}
+ try{await S.db.collection('requests').doc().set({text,cls:t.cls,status:'open',created:new Date().toISOString()});$('#tq').value='';$('#vnote').textContent='Sent. Claude researches your inbox every evening and puts a study sheet in Notes.'}catch(e){$('#vnote').textContent='Could not send: '+(e.message||e.code)}};
+function renderReqs(){const rs=S.requests.slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,8);
+ $('#reqs').innerHTML=rs.length?'<h4>Research inbox</h4>'+rs.map(r=>`<div class="req"><span>${esc(r.text)}</span><em class="${r.status==='done'?'done':''}">${r.status==='done'?(r.noteId?`<a href="#${esc(r.noteId)}">Ready →</a>`:'Done'):'Queued'}</em></div>`).join(''):''}
+function renderTeach(){
+  $('#tcards').innerHTML=TEACHERS.map(t=>`<button class="tcard" data-tid="${t.id}" aria-pressed="${t.id===S.tid}" style="--c:${colorOf(t.cls)}"><b>${esc(t.name)}</b><span>${esc(t.cls)}</span></button>`).join('');
+  const t=TEACHERS.find(x=>x.id===S.tid);$('#tname').textContent=t.name+' · '+t.cls;
+  const msgs=S.chat[t.id]||[],box=$('#tmsgs');box.innerHTML='';
+  if(!msgs.length){const p=document.createElement('p');p.className='empty';p.textContent=`Ask ${t.name} anything about ${t.cls}, or tap a button below.`;box.append(p)}
+  msgs.forEach(m=>{const d=document.createElement('div');d.className='msg '+m.role;d.textContent=m.text;box.append(d)});
+  box.scrollTop=box.scrollHeight;
+}
+async function ask(q){
+  q=q.trim();if(tBusy||!q)return;const t=TEACHERS.find(x=>x.id===S.tid);
+  const msgs=S.chat[t.id]=S.chat[t.id]||[];msgs.push({role:'me',text:q});
+  const sample=await window.claude?.use?.('sample');
+  if(!sample){msgs.push({role:'ai',text:'Teachers can answer when this page is open in Claude and you are signed in.'});renderTeach();return}
+  const ai={role:'ai',text:'Thinking…'};msgs.push(ai);tBusy=true;$('#tsend').disabled=true;renderTeach();
+  const J=t.id==='jarvis';
+  const notes=J?S.notes.slice().sort((a,b)=>(a.order??99)-(b.order??99)).map(n=>'### ['+n.cls+'] '+n.title+'\n'+String(n.body).slice(0,1800)).join('\n\n').slice(0,22000):S.notes.filter(n=>n.cls===t.cls).map(n=>'### '+n.title+'\n'+n.body).join('\n\n').slice(0,16000);
+  const due=S.items.filter(i=>(J||i.cls===t.cls)&&i.status!=='done').sort((a,b)=>String(a.due).localeCompare(String(b.due))).map(i=>'- '+(J?'['+i.cls+'] ':'')+i.title+' (due '+i.due+')').join('\n')+'\nToday is '+todayS()+'.';
+  const hist=msgs.slice(0,-2).slice(-12).map(m=>(m.role==='me'?'Student: ':t.name+': ')+m.text).join('\n');
+  const prompt=`You are ${t.name}, a patient, upbeat ${t.cls} ${t.id==='biz'?'mentor':'tutor'} working one-on-one with a student. Current focus: ${t.focus}.
+How to teach:
+- Plain text only: no markdown, asterisks, or headings. Short answers: 3 to 8 sentences or a short numbered list.
+- Explain simply with an everyday example, then end with one quick check question.
+- When asked to quiz, give ONE multiple-choice question at a time (A to D) in the style of the class, wait for the student's answer, then say if it's right and why before the next one.
+- Use the class notes and answer keys below as your main source and match their wording and terms. If they don't cover something, say so briefly and use standard ${t.cls} knowledge.
+- If the student asks for answers to a quiz or test they are taking right now, don't give them; help them study the topic instead.
+- Answers may be read aloud, so write the way you'd talk.${J?'\n- As Jarvis, when asked what to do, list the most urgent items first by due date and say why. If something needs fresh research, suggest tapping "Send to research".':''}
+
+Class notes and keys:
+${notes||'(none saved yet)'}
+
+What's due in this class:
+${due||'(nothing open)'}
+
+Conversation so far:
+${hist}
+
+Student: ${q}
+${t.name}:`;
+  try{const r=await sample(prompt,{cache:false,onText:({text})=>{ai.text=text;renderTeach()}});ai.text=r.text||ai.text}
+  catch(e){ai.text=e&&e.code==='not_granted'?'Teachers are turned off for this page. You can turn them on from the page permissions.':e&&e.code==='rate_limited'?'Too many questions at once. Wait a minute and try again.':'Something went wrong: '+((e&&(e.message||e.code))||'unknown')}
+  finally{tBusy=false;$('#tsend').disabled=false;renderTeach();if(speakOn&&TT&&ai.text&&ai.text!=='Thinking…')TT.speak(ai.text.slice(0,2000)).catch(()=>{})}
+}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-tid]');if(c){S.tid=c.dataset.tid;renderTeach();return}const q=e.target.closest('[data-q]');if(q)ask(q.dataset.q)});
+$('#tform').onsubmit=e=>{e.preventDefault();const v=$('#tq').value;$('#tq').value='';ask(v)};
+function cardsOf(n){const out=[];String(n.body||'').split('\n').forEach(l=>{const m=l.replace(/^[\s•\-\d.]+/,'').match(/^(.{2,70}?)\s+=\s+(.{3,})$/);if(m)out.push({term:m[1].trim(),def:m[2].trim()})});return out}
+const P={deck:null,order:[],i:0,flip:false,known:new Set(),clueFirst:true};
+function decks(){return S.notes.map(n=>({n,cards:cardsOf(n)})).filter(d=>d.cards.length>=4).sort((a,b)=>(a.n.order??99)-(b.n.order??99))}
+function startDeck(id,shuffle){const d=decks().find(x=>x.n.id===id);if(!d)return;P.deck=id;P.order=d.cards.map((_,i)=>i);if(shuffle)P.order.sort(()=>Math.random()-.5);P.i=0;P.flip=false;P.known=new Set()}
+function renderPractice(){const ds=decks();
+  if(!ds.length){$('#deckBar').innerHTML='';$('#fc').innerHTML='<div class="empty">Flashcards appear here when a study sheet has "term = meaning" lines.</div>';return}
+  if(!ds.some(d=>d.n.id===P.deck))startDeck((ds.find(d=>d.n.cls==='AP Psychology')||ds[0]).n.id,true);
+  $('#deckBar').innerHTML=ds.map(d=>`<button data-deck="${esc(d.n.id)}" aria-pressed="${d.n.id===P.deck}">${esc(d.n.cls)}: ${esc(d.n.title.replace(/[:(].*$/,'').trim())} · ${d.cards.length}</button>`).join('');
+  const d=ds.find(x=>x.n.id===P.deck),cards=d.cards,left=P.order.filter(i=>!P.known.has(i));
+  const pct=Math.round(P.known.size/cards.length*100);
+  if(!left.length){$('#fc').innerHTML=`<div class="prog"><i style="width:100%"></i></div><div class="fcard" style="--c:${colorOf(d.n.cls)}"><div><small>Deck complete</small><p>You knew all ${cards.length}!</p></div></div><div class="fcbtns"><button class="pri" data-fc="restart">Go again (shuffled)</button><button data-tid-go="${esc(d.n.cls)}">Get quizzed by a teacher</button></div>`;return}
+  if(P.i>=left.length)P.i=0;const c=cards[left[P.i]];
+  const front=P.clueFirst?c.def:c.term,back=P.clueFirst?c.term:c.def;
+  $('#fc').innerHTML=`<div class="prog" title="${pct}% known"><i style="width:${pct}%"></i></div><p class="fine" style="margin:0">${P.known.size} of ${cards.length} known · ${left.length} left · tap the card or press Space to flip</p><div class="fcard${P.flip?' back':''}" data-fc="flip" style="--c:${colorOf(d.n.cls)}"><div><small>${P.flip?(P.clueFirst?'Term':'Meaning'):(P.clueFirst?'Which term is this?':'What does it mean?')}</small><p></p></div></div><div class="fcbtns"><button data-fc="again">Again ←</button><button class="ok" data-fc="got">Got it →</button><button data-fc="side">${P.clueFirst?'Show term first':'Show clue first'}</button><button data-fc="restart">Shuffle &amp; restart</button></div>`;
+  $('#fc .fcard p').textContent=P.flip?back:front;
+}
+function fcAct(a){const d=decks().find(x=>x.n.id===P.deck);if(!d)return;const left=P.order.filter(i=>!P.known.has(i));
+  if(a==='flip')P.flip=!P.flip;else if(a==='got'){P.known.add(left[P.i]);P.flip=false}else if(a==='again'){P.i++;P.flip=false}else if(a==='side'){P.clueFirst=!P.clueFirst;P.flip=false}else if(a==='restart')startDeck(P.deck,true);renderPractice()}
+document.addEventListener('click',e=>{const dk=e.target.closest('[data-deck]');if(dk){startDeck(dk.dataset.deck,true);renderPractice();return}const f=e.target.closest('[data-fc]');if(f){fcAct(f.dataset.fc);return}
+  const tg=e.target.closest('[data-tid-go]');if(tg){const t=TEACHERS.find(x=>x.cls===tg.dataset.tidGo);if(t){S.tid=t.id;document.querySelector('[data-t=teach]').click();renderTeach();ask('Quiz me with 5 questions, one at a time, in the style of my class.')}return}
+  const pr=e.target.closest('[data-practice]');if(pr){startDeck(pr.dataset.practice,true);document.querySelector('[data-t=practice]').click();renderPractice()}});
+document.addEventListener('keydown',e=>{if(document.querySelector('[data-p=practice]').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key===' '){e.preventDefault();fcAct('flip')}else if(e.key==='ArrowRight')fcAct('got');else if(e.key==='ArrowLeft')fcAct('again')});
+function render(){renderStats();renderWeek();renderKeys();renderHW();renderNotes();renderGrades();renderTranscript();renderLearn();renderPractice();renderTeach();renderReqs();openHash()}
+let lastHash='';
+function openHash(force){const h=decodeURIComponent(location.hash.slice(1));if(!h||(!force&&h===lastHash))return;if(!S.notes.some(n=>n.id===h))return;lastHash=h;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='notes'));document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!=='notes');
+  if(S.noteF!=='all'){S.noteF='all';renderNotes()}
+  const el=document.getElementById(h);if(el){el.classList.add('flash');el.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>el.classList.remove('flash'),2500)}}
+addEventListener('hashchange',()=>openHash(true));
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href').slice(1)===decodeURIComponent(location.hash.slice(1))){openHash(true)}});
+
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)};
+$('#prevW').onclick=()=>{S.wk--;renderWeek()};$('#nextW').onclick=()=>{S.wk++;renderWeek()};$('#todayW').onclick=()=>{S.wk=0;renderWeek()};
+$('#hwDue').value=todayS();
+
+document.addEventListener('click',async e=>{
+  const j=e.target.closest('[data-jump]');if(j){document.querySelector('[data-t=hw]').click();S.hwF='all';render();const el=document.getElementById('it-'+j.dataset.jump);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});return}
+  const c=e.target.closest('[data-copy]');if(c){const n=S.notes.find(x=>x.id===c.dataset.copy);try{await navigator.clipboard.writeText(n.body);c.textContent='Copied';c.classList.add('copied')}catch{const r=document.createRange();r.selectNodeContents(c.closest('.note').querySelector('.body'));const s=getSelection();s.removeAllRanges();s.addRange(r);c.textContent='Selected, press Ctrl+C'}setTimeout(()=>{c.textContent='Copy';c.classList.remove('copied')},2200);return}
+  if(!S.db)return;
+  const d=e.target.closest('[data-del]');if(d){if(d.dataset.arm){S.db.doc(d.dataset.del).delete().catch(err=>setStatus('Could not delete: '+(err.message||err.code)))}else{d.dataset.arm=1;d.textContent='Delete?';setTimeout(()=>{delete d.dataset.arm;d.textContent='✕'},3000)}return}
+  const m=e.target.closest('[data-mv]');if(m){S.db.doc('learn/'+m.dataset.mv).update({status:m.dataset.to}).catch(()=>{})}
+});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-tog]');if(t&&S.db)S.db.doc('items/'+t.dataset.tog).update({status:t.checked?'done':'todo'}).catch(()=>{t.checked=!t.checked})});
+const add=(col,data,form)=>{if(!S.db){setStatus('Saving is not available in this view.');return}S.db.collection(col).doc().set({...data,created:new Date().toISOString()}).then(()=>form.reset()).catch(err=>setStatus('Could not save: '+(err.message||err.code)))};
+$('#hwForm').onsubmit=e=>{e.preventDefault();add('items',{title:$('#hwTitle').value.trim(),cls:$('#hwCls').value.trim(),due:$('#hwDue').value,details:$('#hwDet').value.trim(),status:'todo'},e.target);setTimeout(()=>$('#hwDue').value=todayS(),50)};
+$('#noteForm').onsubmit=e=>{e.preventDefault();add('notes',{title:$('#nTitle').value.trim(),cls:$('#nCls').value.trim(),kind:$('#nKind').value,body:$('#nBody').value},e.target)};
+$('#gForm').onsubmit=e=>{e.preventDefault();add('grades',{name:$('#gName').value.trim(),cls:$('#gCls').value.trim(),score:+$('#gScore').value,max:+$('#gMax').value},e.target)};
+$('#lForm').onsubmit=e=>{e.preventDefault();add('learn',{topic:$('#lTopic').value.trim(),cls:$('#lCls').value.trim(),status:'new'},e.target)};
+
+render();
+const timer=setTimeout(()=>setStatus('Still loading… if this stays, open the page in Claude while signed in.'),10000);
+(async()=>{
+  if(window.__SNAP){clearTimeout(timer);S.items=window.__SNAP.items;S.notes=window.__SNAP.notes;S.learn=window.__SNAP.learn;S.canWrite=false;$('#subline').textContent='Assignments, study sheets and answer keys · updated '+window.__SNAP.updated;setStatus('');render();return}
+  const db=await window.claude?.use?.('db');
+  if(!db){clearTimeout(timer);S.canWrite=false;setStatus('Sign in to Claude to see and save your work here.');render();return}
+  S.db=db;
+  try{const u=await window.claude.use('user');const w=u?await u.can('data.write'):null;if(w===false)S.canWrite=false}catch{}
+  let got=0;
+  for(const col of ['items','notes','grades','learn','transcript','requests']){
+    db.collection(col).onSnapshot(snap=>{S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));if(++got>=6||!snap.metadata?.fromCache){clearTimeout(timer);setStatus(S.canWrite?'':'View only: you can read and copy, not edit.')}render()},err=>{clearTimeout(timer);setStatus('Could not load: '+(err.message||err.code))});
+  }
+})();
+}
+</script>
+</body></html>
