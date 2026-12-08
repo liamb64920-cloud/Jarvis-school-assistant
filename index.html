@@ -135,6 +135,61 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:700px){.week{grid-template-columns:minmax(0,1fr)}.day{border-right:0;border-bottom:1px solid var(--line);min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.day h3{width:100%}.stats{gap:18px}}
 @media(prefers-reduced-motion:no-preference){.chip,.item{transition:opacity .2s}}
 
+:root{color-scheme:dark;--bg:transparent;--ink:#f3f3f6;--mute:#a3a7b8;--line:rgba(255,255,255,.1);--panel:rgba(16,16,22,.62);--blue:#41b6e6;--cover:transparent;--hi:#e4002b;--late:#ff4d5e;--ok:#4fd08f}
+body{background:#030308}
+#galaxy{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 20% 10%,#120a1f 0%,#05050c 45%,#000 100%)}
+.cover{background:transparent!important;color:#f3f3f6}
+.cover h1{color:#fff}
+.stat.late b{color:#e4002b}
+.band:not(.cover):not(.feature){background:transparent}
+.week,.item,.note,.panel,.avg div,.term table,.lane>div,.fcard,.tcard,.req,.statband div{background:rgba(14,14,20,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:rgba(255,255,255,.1);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.week{border-radius:18px}
+.day{border-color:rgba(255,255,255,.08)}
+.day.today{background:rgba(228,0,43,.14)}
+.day.today h3 b{background:#e4002b;color:#fff}
+.chip{background:rgba(255,255,255,.06)}
+.tabs{border-bottom:1px solid rgba(255,255,255,.12);gap:6px;padding-bottom:0}
+.tabs button{color:#a3a7b8;font:700 15px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:10px 10px 0 0;padding:12px 18px}
+.tabs button:hover{color:#fff;background:rgba(255,255,255,.05)}
+.tabs button[aria-selected=true]{color:#fff;background:linear-gradient(180deg,rgba(228,0,43,.35),rgba(228,0,43,.08));box-shadow:inset 0 -3px 0 #e4002b,0 0 24px rgba(228,0,43,.35)}
+.tabs button[data-t=psych][aria-selected=true]{background:linear-gradient(180deg,rgba(122,79,214,.45),rgba(122,79,214,.1));box-shadow:inset 0 -3px 0 #7a4fd6,0 0 24px rgba(122,79,214,.45)}
+.tabs button[data-t=notes][aria-selected=true]{background:linear-gradient(180deg,rgba(65,182,230,.35),rgba(65,182,230,.08));box-shadow:inset 0 -3px 0 #41b6e6,0 0 24px rgba(65,182,230,.35)}
+.tabs button:nth-child(4)[aria-selected=true]{background:linear-gradient(180deg,rgba(65,182,230,.35),rgba(65,182,230,.08));box-shadow:inset 0 -3px 0 #41b6e6,0 0 24px rgba(65,182,230,.35)}
+.keybar a{background:#e4002b;color:#fff;border-left-color:#41b6e6;box-shadow:0 0 18px rgba(228,0,43,.35)}
+.keybar>span{color:#41b6e6}
+.filters button{background:rgba(255,255,255,.05);color:#f3f3f6;border-color:rgba(255,255,255,.12)}
+.filters button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+button{background:rgba(255,255,255,.05);color:#f3f3f6;border-color:rgba(255,255,255,.14)}
+button.pri{background:#e4002b;border-color:#e4002b;color:#fff}
+.links a{border-color:rgba(255,255,255,.14);color:#41b6e6}
+.links a.k{background:#e4002b;border-color:#e4002b;color:#fff}
+.tag{background:rgba(65,182,230,.18)}
+.key{background:#e4002b;color:#fff}
+.body a{color:#41b6e6}
+.empty{border-color:rgba(255,255,255,.14);color:#a3a7b8}
+input,select,textarea{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.14);color:#f3f3f6}
+.fcard.back{background:rgba(228,0,43,.18)}
+.prog{background:rgba(255,255,255,.1)}
+.inspo a,.led,.vid{background:rgba(14,14,20,.6)}
+th,td{border-color:rgba(255,255,255,.08)}
+.week,.item,.note{animation:floaty 7s ease-in-out infinite}
+.item:nth-child(2n),.note:nth-child(2n){animation-delay:-3.5s}
+@keyframes floaty{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.week,.item,.note{animation:none}}
+
+.orbwrap{position:relative;display:grid;gap:10px;justify-items:center;text-align:center}
+#orb{width:min(100%,320px);aspect-ratio:1;display:block;cursor:ns-resize;touch-action:none;border-radius:50%}
+.orbname{font:800 26px/1 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.orbcls{font-size:14px;color:var(--mute);margin:2px 0 0}
+.orbnav{display:flex;gap:8px;align-items:center}
+.orbnav button{min-height:36px;padding:6px 12px}
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transition:transform .2s,background .2s}
+.dots i.on{background:var(--c);transform:scale(1.4);box-shadow:0 0 10px var(--c)}
+.orbhint{font-size:12px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
+.tcards{display:none}
+@media(max-width:700px){#orb{width:min(100%,240px)}}
+
 .cols>.panel,[data-p=learn]>.panel,[data-t=grades],[data-p=grades],[data-t=teach],[data-p=teach],.x,.item input[type=checkbox]{display:none!important}
 .cols{grid-template-columns:minmax(0,1fr)!important}
 .item{grid-template-columns:minmax(0,1fr)!important}
@@ -223,8 +278,52 @@ th,td{border-color:rgba(255,255,255,.08)}
 .item:nth-child(2n),.note:nth-child(2n){animation-delay:-3.5s}
 @keyframes floaty{50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.week,.item,.note{animation:none}}
+
+[hidden]{display:none!important}
+.tabs:has([data-t=psych][aria-selected=true])~.keybar,.tabs:has([data-t=practice][aria-selected=true])~.keybar{display:none}
+.psy{display:grid;gap:26px}
+.psy h2{font:800 clamp(30px,4.6vw,54px)/1 Archivo,sans-serif;letter-spacing:-.03em;margin:0}
+.psy h2 em{font-style:normal;color:#7a4fd6}
+.psy .lede{color:var(--mute);max-width:62ch;margin:8px 0 0;font-size:17px}
+.pnav{display:flex;flex-wrap:wrap;gap:6px}
+.pnav button{min-height:36px;padding:6px 14px;border-radius:99px;font-size:14px}
+.pnav button[aria-pressed=true]{background:#7a4fd6;border-color:#7a4fd6;color:#fff}
+.pbox{background:rgba(14,14,20,.6);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:clamp(16px,2.4vw,28px)}
+.pbox h3{font:700 22px Archivo,sans-serif;margin:0 0 4px}
+.pbox .why{color:var(--mute);margin:0 0 16px;font-size:15px;max-width:70ch}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.term2{border-left:4px solid #7a4fd6;background:rgba(255,255,255,.04);border-radius:8px;padding:10px 12px}
+.term2.sub{border-left-color:#41b6e6;margin-left:14px}
+.term2 b{display:block;font:700 16px Archivo,sans-serif;color:#fff}
+.term2 span{font-size:14px;color:#c9ccd6}
+.term2 i{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:3px}
+.tricks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.tricks div{background:rgba(122,79,214,.14);border:1px solid rgba(122,79,214,.4);border-radius:12px;padding:12px 14px;font-size:15px}
+.tricks b{color:#fff}
+.qz{display:grid;gap:14px;max-width:820px}
+.qz .scen{font:600 clamp(19px,2.4vw,26px)/1.3 Inter,sans-serif;color:#fff;margin:0;min-height:3.9em}
+.qz .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qz .opts button{min-height:52px;text-align:left;font-size:16px;font-weight:600}
+.qz .opts button.right{background:#127a4a;border-color:#4fd08f;color:#fff}
+.qz .opts button.wrong{background:#7a1220;border-color:#e4002b;color:#fff}
+.qz .fb{min-height:3em;font-size:15px;color:#c9ccd6;margin:0}
+.qz .bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font:700 15px Archivo,sans-serif}
+.qz .bar span b{font-size:22px;color:#fff}
+.missed{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.missed span{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(228,0,43,.2);border:1px solid rgba(228,0,43,.5)}
+@media(max-width:600px){.qz .opts{grid-template-columns:minmax(0,1fr)}.term2.sub{margin-left:8px}}
 </style>
 
+<canvas id="galaxy" aria-hidden="true"></canvas>
+<script>{const c=document.getElementById('galaxy');const x=c.getContext('2d');let W,H,stars=[],puffs=[];const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){W=c.width=innerWidth*devicePixelRatio/2;H=c.height=innerHeight*devicePixelRatio/2;stars=Array.from({length:Math.min(260,W*H/4000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.2,p:Math.random()*6.28,s:.6+Math.random()}));
+ puffs=Array.from({length:7},(_,i)=>({x:Math.random()*W,y:Math.random()*H,r:Math.max(W,H)*(.22+Math.random()*.22),vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.08,hue:i%3===0?350:i%3===1?200:270,a:.05+Math.random()*.05}))}
+addEventListener('resize',size);size();
+let t=0;function draw(){t+=.016;x.clearRect(0,0,W,H);
+ for(const p of puffs){p.x+=p.vx;p.y+=p.vy;if(p.x<-p.r)p.x=W+p.r;if(p.x>W+p.r)p.x=-p.r;if(p.y<-p.r)p.y=H+p.r;if(p.y>H+p.r)p.y=-p.r;const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,`hsla(${p.hue},60%,50%,${p.a})`);g.addColorStop(.5,`hsla(${p.hue},50%,35%,${p.a*.5})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2)}
+ x.fillStyle='#fff';for(const s of stars){const a=.35+.65*Math.abs(Math.sin(t*s.s+s.p));x.globalAlpha=a;x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill()}x.globalAlpha=1;
+ if(!R)requestAnimationFrame(draw)}
+draw();if(R){setInterval(draw,4000)}}</script>
 <canvas id="galaxy" aria-hidden="true"></canvas>
 <script>{const c=document.getElementById('galaxy');const x=c.getContext('2d');let W,H,stars=[],puffs=[];const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function size(){W=c.width=innerWidth*devicePixelRatio/2;H=c.height=innerHeight*devicePixelRatio/2;stars=Array.from({length:Math.min(260,W*H/4000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.2,p:Math.random()*6.28,s:.6+Math.random()}));
@@ -242,7 +341,7 @@ draw();if(R){setInterval(draw,4000)}}</script>
     <h1>Jarvis<span>.</span></h1>
     <h2>Your school, run like a business.</h2>
     <p class="lede">Every assignment, answer key and study sheet in one place. Talk to it. It teaches you back, and researches your classes while you sleep.</p>
-    <div class="cta"><a href="#thisweek">See this week</a><a class="ghost" href="#keys">Answer keys</a></div>
+    <div class="cta"><a href="#thisweek">See this week</a><a class="ghost" href="#keys">Answer keys</a><a class="ghost" href="#keys" data-go-psych="lesson" style="border-color:#7a4fd6;background:rgba(122,79,214,.25)">Psych test prep</a></div>
   </div><div class="scrollcue" aria-hidden="true"></div>
 </section>
 <section class="feature"><div class="wrap">
@@ -270,6 +369,7 @@ draw();if(R){setInterval(draw,4000)}}</script>
 <section class="band" style="padding-top:0"><div class="wrap">
   <nav class="tabs" role="tablist" id="keys">
     <button role="tab" data-t="hw" aria-selected="true">Assignments</button>
+    <button role="tab" data-t="psych" aria-selected="false">Psych test prep</button>
     <button role="tab" data-t="notes" aria-selected="false">Notes &amp; answer keys</button>
     <button role="tab" data-t="grades" aria-selected="false">Grades</button>
     <button role="tab" data-t="learn" aria-selected="false">Learning</button>
@@ -308,12 +408,19 @@ draw();if(R){setInterval(draw,4000)}}</script>
     <div class="panel" style="margin-top:16px"><h3>Add something to learn</h3>
       <form id="lForm" class="row2"><label>Topic<input id="lTopic" required placeholder="Federalist No. 10"></label><label>Class<input id="lCls" list="clsList" required></label><button class="pri">Add topic</button></form></div>
   </div>
+  <div data-p="psych" hidden>
+    <div class="psy">
+      <div><h2>AP Psych <em>Cognition</em> test prep</h2><p class="lede">Unit 5.1: 60 multiple choice. Each question gives a scenario and you name the term. Read the lesson, learn the tricks, then run the practice test until you stop missing.</p></div>
+      <div class="pnav" id="pnav"></div>
+      <div id="pbody"></div>
+    </div>
+  </div>
   <div data-p="practice" hidden>
     <div class="filters" id="deckBar"></div>
     <div class="fcwrap" id="fc"></div>
   </div>
   <div data-p="teach" class="teach" hidden>
-    <div class="tcards" id="tcards"></div>
+    <div class="orbwrap"><canvas id="orb" aria-label="Jarvis, scroll to switch teacher" role="img"></canvas><p class="orbname" id="orbName"></p><p class="orbcls" id="orbCls"></p><div class="orbnav"><button type="button" id="orbPrev" aria-label="Previous teacher">↑</button><div class="dots" id="orbDots"></div><button type="button" id="orbNext" aria-label="Next teacher">↓</button></div><span class="orbhint">Scroll over the angel to switch</span></div><div class="tcards" id="tcards"></div>
     <div class="panel chat"><h3 id="tname"></h3><div class="tmsgs" id="tmsgs" aria-live="polite"></div>
       <div class="chips"><button data-q="Quiz me with 5 questions, one at a time, in the style of my class.">Quiz me</button><button data-q="Explain the hardest topic in this class simply.">Explain simply</button><button data-q="What should I study tonight, and in what order?">What to study</button><button data-q="Give me memory tricks for the terms I'm most likely to mix up.">Memory tricks</button></div>
       <form id="tform"><input id="tq" placeholder="Ask a question…" autocomplete="off"><button class="pri" id="tsend">Ask</button></form>
@@ -422,7 +529,7 @@ $('#research').onclick=async()=>{const t=TEACHERS.find(x=>x.id===S.tid);const ty
  try{await S.db.collection('requests').doc().set({text,cls:t.cls,status:'open',created:new Date().toISOString()});$('#tq').value='';$('#vnote').textContent='Sent. Claude researches your inbox every evening and puts a study sheet in Notes.'}catch(e){$('#vnote').textContent='Could not send: '+(e.message||e.code)}};
 function renderReqs(){const rs=S.requests.slice().sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,8);
  $('#reqs').innerHTML=rs.length?'<h4>Research inbox</h4>'+rs.map(r=>`<div class="req"><span>${esc(r.text)}</span><em class="${r.status==='done'?'done':''}">${r.status==='done'?(r.noteId?`<a href="#${esc(r.noteId)}">Ready →</a>`:'Done'):'Queued'}</em></div>`).join(''):''}
-function renderTeach(){
+function renderTeach(){renderOrb();
   $('#tcards').innerHTML=TEACHERS.map(t=>`<button class="tcard" data-tid="${t.id}" aria-pressed="${t.id===S.tid}" style="--c:${colorOf(t.cls)}"><b>${esc(t.name)}</b><span>${esc(t.cls)}</span></button>`).join('');
   const t=TEACHERS.find(x=>x.id===S.tid);$('#tname').textContent=t.name+' · '+t.cls;
   const msgs=S.chat[t.id]||[],box=$('#tmsgs');box.innerHTML='';
@@ -466,6 +573,36 @@ ${t.name}:`;
 }
 document.addEventListener('click',e=>{const c=e.target.closest('[data-tid]');if(c){S.tid=c.dataset.tid;renderTeach();return}const q=e.target.closest('[data-q]');if(q)ask(q.dataset.q)});
 $('#tform').onsubmit=e=>{e.preventDefault();const v=$('#tq').value;$('#tq').value='';ask(v)};
+const ORBC={jarvis:'#ffffff',gov:'#41b6e6',world:'#e0662b',lit:'#b8336a',apes:'#13915a',psych:'#7a4fd6',biz:'#f2cf3d'};
+const orb=(()=>{const c=document.getElementById('orb');if(!c)return null;const g=c.getContext('2d');let W=0,H=0,t=0,cur=ORBC.jarvis,col=cur,energy=0;
+ const rings=Array.from({length:7},(_,i)=>({n:70+i*18,r:.32+i*.09,ax:Math.random()*6.28,ay:Math.random()*6.28,sp:(.15+Math.random()*.35)*(i%2?1:-1),ph:Math.random()*6.28}));
+ const eyes=Array.from({length:14},()=>({a:Math.random()*6.28,b:Math.random()*6.28,ph:Math.random()*6.28}));
+ const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const lerp=(a,b,k)=>a+(b-a)*k;
+ function size(){const r=c.getBoundingClientRect();const d=Math.min(2,devicePixelRatio||1);W=c.width=r.width*d;H=c.height=r.height*d}
+ new ResizeObserver(size).observe(c);size();
+ function rot(x,y,z,ax,ay){let c1=Math.cos(ax),s1=Math.sin(ax);let y1=y*c1-z*s1,z1=y*s1+z*c1;let c2=Math.cos(ay),s2=Math.sin(ay);return[x*c2+z1*s2,y1,-x*s2+z1*c2]}
+ function draw(){t+=.016;const target=hex(cur),now=hex(col);col='#'+now.map((v,i)=>Math.round(lerp(v,target[i],.06)).toString(16).padStart(2,'0')).join('');
+  const want=listening?1:(tBusy?.6:0);energy=lerp(energy,want,.05);
+  g.clearRect(0,0,W,H);const cx=W/2,cy=H/2,R=Math.min(W,H)*.42;
+  const glow=g.createRadialGradient(cx,cy,0,cx,cy,R*1.25);glow.addColorStop(0,col+"77");glow.addColorStop(.5,col+'18');glow.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=glow;g.fillRect(0,0,W,H);
+  const pts=[];
+  for(const rg of rings){const ax=rg.ax+t*rg.sp,ay=rg.ay+t*rg.sp*.7;const wob=1+.12*Math.sin(t*1.3+rg.ph)+energy*.25*Math.sin(t*6+rg.ph);
+   for(let i=0;i<rg.n;i++){const a=i/rg.n*6.28+t*.2;const tw=.08*Math.sin(a*5+t*2+rg.ph)*(1+energy*2);const rr=rg.r*wob;let x=Math.cos(a)*rr,y=Math.sin(a)*rr,z=tw;[x,y,z]=rot(x,y,z,ax,ay);pts.push([x,y,z,1])}}
+  for(const e of eyes){const a=e.a+t*.25,b=e.b+Math.sin(t*.7+e.ph)*.4;let x=Math.cos(a)*Math.cos(b)*.78,y=Math.sin(b)*.78,z=Math.sin(a)*Math.cos(b)*.78;pts.push([x,y,z,2,e.ph])}
+  pts.sort((p,q)=>p[2]-q[2]);
+  for(const p of pts){const depth=(p[2]+1)/2;const s=.55+depth*.9;const X=cx+p[0]*R*(1+p[2]*.25),Y=cy+p[1]*R*(1+p[2]*.25);
+   if(p[3]===1){g.globalAlpha=.4+depth*.6;g.fillStyle=depth>.55?'#fff':col;g.beginPath();g.arc(X,Y,(1.7+energy*.9)*s*(W/320),0,6.28);g.fill()}
+   else{const blink=Math.max(0,Math.sin(t*1.5+p[4]));g.globalAlpha=.5+depth*.5;g.fillStyle=col;g.beginPath();g.ellipse(X,Y,5*s*(W/320),5*s*(W/320)*(.2+blink*.8),0,0,6.28);g.fill();g.fillStyle='#0a0a0f';g.beginPath();g.arc(X,Y,1.8*s*(W/320)*blink,0,6.28);g.fill()}}
+  g.globalAlpha=1;requestAnimationFrame(draw)}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){t=1;setInterval(()=>{t+=.3;},1000)}draw();
+ return{set(k){cur=ORBC[k]||'#fff'}}})();
+function renderOrb(){const t=TEACHERS.find(x=>x.id===S.tid);if(!t||!orb)return;orb.set(t.id);$('#orbName').textContent=t.name;$('#orbCls').textContent=t.cls;
+ $('#orbDots').innerHTML=TEACHERS.map(x=>`<i class="${x.id===S.tid?'on':''}" style="--c:${ORBC[x.id]||'#fff'}"></i>`).join('')}
+function stepT(d){const i=TEACHERS.findIndex(x=>x.id===S.tid);S.tid=TEACHERS[(i+d+TEACHERS.length)%TEACHERS.length].id;renderTeach()}
+let wheelLock=0;document.getElementById('orb')?.addEventListener('wheel',e=>{e.preventDefault();const n=Date.now();if(n-wheelLock<350)return;wheelLock=n;stepT(e.deltaY>0?1:-1)},{passive:false});
+let ty=null;document.getElementById('orb')?.addEventListener('pointerdown',e=>ty=e.clientY);document.getElementById('orb')?.addEventListener('pointerup',e=>{if(ty==null)return;const d=e.clientY-ty;ty=null;if(Math.abs(d)>30)stepT(d>0?1:-1)});
+$('#orbPrev').onclick=()=>stepT(-1);$('#orbNext').onclick=()=>stepT(1);
+
 function cardsOf(n){const out=[];String(n.body||'').split('\n').forEach(l=>{const m=l.replace(/^[\s•\-\d.]+/,'').match(/^(.{2,70}?)\s+=\s+(.{3,})$/);if(m)out.push({term:m[1].trim(),def:m[2].trim()})});return out}
 const P={deck:null,order:[],i:0,flip:false,known:new Set(),clueFirst:true};
 function decks(){return S.notes.map(n=>({n,cards:cardsOf(n)})).filter(d=>d.cards.length>=4).sort((a,b)=>(a.n.order??99)-(b.n.order??99))}
@@ -530,4 +667,53 @@ const timer=setTimeout(()=>setStatus('Still loading… if this stays, open the p
 })();
 }
 </script>
+<script>{
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WHY={'2.3 INTRO TO MEMORY, PART 1':'The kinds of memory. First sort by how long it lasts (sensory, short-term, long-term), then by whether you can put it into words (explicit) or not (implicit).','2.3 INTRO TO MEMORY, PART 2':'How memory works as a process: get it in (encoding), keep it (storage), get it out (retrieval). Deeper processing means stronger memory. Working memory has three parts.','2.4 ENCODING MEMORIES':'Ways to get information in so it sticks, and why spacing beats cramming.','2.5 STORING MEMORIES':'What happens once a memory is stored, and what it looks like when storage breaks.','2.6 RETRIEVING MEMORIES':'Getting memories back out. The right cue (a place, a body state, a mood) makes retrieval easier.','2.7 FORGETTING':'Why memories fail: never stored, faded, blocked by other memories, or changed after the fact.','2.2 THINKING, PART 1':'How we organize what we know and solve problems, and the ruts that keep us stuck.','FROM THE TEXTBOOK (MODULES 31-33)':'Ideas from your Modules 31 to 33 reading that are not on the study guide but are fair game: how memory is measured, which brain parts do what, and why deep processing wins.','2.2 THINKING, PART 2':'Shortcuts and the predictable mistakes they cause when we judge and decide.'};
+const TRICKS=[['Retrograde vs. anterograde','RETRO = can\'t look back (old memories gone). ANTERO = can\'t move forward (no new ones).'],['Proactive vs. retroactive','PROactive = PREVIOUS info blocks the new. RETROactive = RECENT info blocks the old.'],['Assimilation vs. accommodation','aSSimilation = Same Schema. aCCommodation = Change it.'],['Context vs. state vs. mood','Context = same PLACE. State = same BODY condition. Mood-congruent = same FEELING.'],['Functional fixedness vs. mental set','Fixedness = stuck on an OBJECT\'s use. Mental set = stuck on a STRATEGY.'],['Availability vs. representativeness','Availability = what comes to mind easily (news). Representativeness = matches a stereotype.'],['Gambler\'s vs. sunk-cost','Gambler\'s = "I\'m due." Sunk-cost = "I already paid, so I\'ll keep going."'],['Recall vs. recognition','Recall = produce it yourself (essay). Recognition = pick it from choices (this test).'],['Episodic vs. semantic','Episodic = an Episode of your life. Semantic = a fact you just know.'],['Iconic vs. echoic','Iconic = Eye (visual flash). Echoic = Echo (sound).'],['Structural, phonemic, semantic','Looks, sounds, means. Shallow to deep. Meaning sticks best.'],['Primacy vs. recency','Primacy = first items. Recency = most recent (last) items.']];
+function parse(){const n=(window.__SNAP?.notes||[]).find(x=>x.id==='study-psych-cognition');if(!n)return[];const secs=[];let cur=null;
+ for(const raw of String(n.body).split('\n')){const m=raw.match(/^━━\s*(.+?)\s*━━$/);if(m){if(/HOW TO STUDY/.test(m[1])){cur=null;continue}cur={title:m[1],terms:[]};secs.push(cur);continue}
+  if(!cur)continue;const t=raw.match(/^(\s*)(.{2,70}?)\s+=\s+(.+)$/);if(t){let def=t[3],ex='';const p=def.match(/^(.*)\s\(([^()]+)\)\s*$/);if(p){def=p[1];ex=p[2]}cur.terms.push({term:t[2].trim(),def:def.trim(),ex:ex.trim(),sub:t[1].length>0})}}
+ return secs.filter(s=>s.terms.length)}
+const EXTRA={title:'FROM THE TEXTBOOK (MODULES 31-33)',terms:[
+['Three ways to measure memory','recall, recognition, and relearning','relearning old Spanish vocab faster the second time'],
+['Relearning','learning something faster the second time, which proves some memory was still there','picking a song back up on guitar in one day'],
+['Atkinson-Shiffrin model','the three-stage model: sensory memory, then short-term, then long-term',''],
+['Parallel processing','the brain handling many things at the same time','seeing color, shape and motion at once'],
+['Hippocampus','brain area that processes new explicit memories (facts and events) for storage','damage here means no new memories of people you meet'],
+['Frontal lobes','work with the hippocampus on explicit memories and run working memory',''],
+['Cerebellum','stores implicit memories from classical conditioning','a conditioned eye-blink'],
+['Basal ganglia','stores implicit procedural memories for skills','riding a bike'],
+['Amygdala','tags emotional events so they are remembered strongly','why stressful or exciting moments stick'],
+['Short-term capacity','about 7 items, plus or minus 2, held for a few seconds without rehearsal','a phone number'],
+['Shallow processing','encoding by looks or sound only, which fades fast','noticing a word is in capital letters'],
+['Deep processing','encoding by meaning, which lasts','connecting a term to your own life'],
+['Self-reference effect','you remember things better when you relate them to yourself','remembering traits that describe you'],
+['Hierarchies','organizing information into broad categories with smaller ones under them','an outline with headings and subpoints'],
+['Encoding specificity principle','cues that were present when you learned something are the best cues for recalling it','remembering a name when you return to where you met'],
+['Reconsolidation','every time you retrieve a memory it can be changed before it is stored again','a story that shifts a little each time you tell it'],
+['Motivated forgetting','forgetting something because remembering it is uncomfortable','forgetting how much junk food you ate'],
+['Ebbinghaus','researcher who found the forgetting curve and that relearning is faster','']
+].map(([term,def,ex])=>({term,def,ex,sub:false}))};
+const SECS=parse();if(SECS.length)SECS.push(EXTRA);const ALL=SECS.flatMap((s,i)=>s.terms.map(t=>({...t,sec:i})));
+const Q={view:'lesson',sec:-1,pool:[],i:0,right:0,total:0,missed:[],done:false,cur:null};
+function nav(){const b=[['lesson','Lesson'],['tricks','Memory tricks'],['test','Practice test']];document.getElementById('pnav').innerHTML=b.map(([k,l])=>`<button data-pv="${k}" aria-pressed="${Q.view===k}">${l}</button>`).join('')}
+function lesson(){return SECS.map(s=>`<div class="pbox" style="margin-bottom:14px"><h3>${E(s.title)}</h3><p class="why">${E(WHY[s.title]||'')}</p><div class="terms">${s.terms.map(t=>`<div class="term2${t.sub?' sub':''}"><b>${E(t.term)}</b><span>${E(t.def)}</span>${t.ex?`<i>Example: ${E(t.ex)}</i>`:''}</div>`).join('')}</div></div>`).join('')}
+function tricks(){return `<div class="pbox"><h3>The pairs everyone mixes up</h3><p class="why">Most missed questions come from these. Learn the trick, not just the definition.</p><div class="tricks">${TRICKS.map(([a,b])=>`<div><b>${E(a)}</b><br>${E(b)}</div>`).join('')}</div></div>`}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(sec,only){Q.sec=sec;Q.pool=shuffle((only||ALL.filter(t=>sec<0||t.sec===sec)).slice());Q.i=0;Q.right=0;Q.total=0;Q.missed=[];Q.done=false;next()}
+function next(){if(Q.i>=Q.pool.length){Q.done=true;Q.cur=null;return}const c=Q.pool[Q.i];const same=ALL.filter(t=>t.sec===c.sec&&t.term!==c.term);const other=ALL.filter(t=>t.sec!==c.sec);const d=shuffle(same).slice(0,3);while(d.length<3)d.push(shuffle(other)[d.length]);Q.cur={c,opts:shuffle([c,...d]),picked:null}}
+function test(){const pick=`<div class="pnav" style="margin-bottom:14px"><button data-ps="-1" aria-pressed="${Q.sec===-1}">All ${ALL.length} terms</button>${SECS.map((s,i)=>`<button data-ps="${i}" aria-pressed="${Q.sec===i}">${E(s.title.replace(/^[\d.]+\s*/,''))}</button>`).join('')}</div>`;
+ if(!Q.pool.length)start(-1);
+ if(Q.done){const pct=Q.total?Math.round(Q.right/Q.total*100):0;return pick+`<div class="pbox qz"><h3>${pct>=90?'Locked in.':pct>=75?'Solid. Clean up the misses.':'Keep drilling.'}</h3><div class="bar"><span><b>${Q.right}/${Q.total}</b> correct</span><span><b>${pct}%</b></span></div>${Q.missed.length?`<p class="fb">Missed:</p><div class="missed">${Q.missed.map(m=>`<span>${E(m.term)}</span>`).join('')}</div>`:''}<div class="pnav">${Q.missed.length?'<button class="pri" data-pa="redo">Redo only the ones I missed</button>':''}<button data-pa="again">Start over</button></div></div>`}
+ const q=Q.cur,c=q.c;const scen=c.ex?c.ex.charAt(0).toUpperCase()+c.ex.slice(1):c.def;
+ return pick+`<div class="pbox qz"><div class="bar"><span>Question <b>${Q.i+1}</b> of ${Q.pool.length}</span><span><b>${Q.right}</b> right</span><span>${Q.total-Q.right} missed</span></div><div class="prog"><i style="width:${Q.i/Q.pool.length*100}%"></i></div><p class="scen">${E(scen)}${c.ex?'':''}</p><div class="opts">${q.opts.map((o,k)=>`<button data-po="${k}" ${q.picked!=null?'disabled':''} class="${q.picked!=null?(o.term===c.term?'right':(k===q.picked?'wrong':'')):''}">${E(o.term)}</button>`).join('')}</div><p class="fb">${q.picked==null?'Which term is this?':(q.opts[q.picked].term===c.term?'Correct. ':'Not quite. ')+'<b>'+E(c.term)+'</b> = '+E(c.def)+'.'}</p>${q.picked!=null?'<div><button class="pri" data-pa="next">Next question</button></div>':''}</div>`}
+function draw(){nav();const b=document.getElementById('pbody');if(!SECS.length){b.innerHTML='<div class="empty">The Psych study sheet is not loaded yet.</div>';return}b.innerHTML=Q.view==='lesson'?lesson():Q.view==='tricks'?tricks():test()}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-pv]');if(v){Q.view=v.dataset.pv;draw();return}
+ const s=e.target.closest('[data-ps]');if(s){start(+s.dataset.ps);draw();return}
+ const o=e.target.closest('[data-po]');if(o&&Q.cur&&Q.cur.picked==null){Q.cur.picked=+o.dataset.po;Q.total++;if(Q.cur.opts[Q.cur.picked].term===Q.cur.c.term)Q.right++;else Q.missed.push(Q.cur.c);draw();return}
+ const a=e.target.closest('[data-pa]');if(a){if(a.dataset.pa==='next'){Q.i++;next()}else if(a.dataset.pa==='redo'){start(Q.sec,Q.missed)}else start(Q.sec);draw();return}
+ const g=e.target.closest('[data-go-psych]');if(g){e.preventDefault();document.querySelector('[data-t=psych]').click();if(g.dataset.goPsych)Q.view=g.dataset.goPsych;draw();document.querySelector('.tabs').scrollIntoView({behavior:'smooth'})}});
+window.addEventListener('load',draw);draw()}</script>
+
 </body></html>
