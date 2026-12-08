@@ -1,0 +1,802 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#000;color:#fff}img{max-width:100%}[hidden]{display:none!important}</style><style>html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 20% 0%,#160c26 0%,#05050c 45%,#000 100%) fixed #030308}.tabs{position:sticky;top:0;z-index:5;background:rgba(5,5,12,.9);backdrop-filter:blur(10px);padding:8px 0}.tabs a{color:#fff;text-decoration:none;font:700 15px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:10px 16px;border-radius:10px;background:rgba(255,255,255,.06)}.tabs a:nth-child(1){box-shadow:inset 0 -3px 0 #e4002b}.tabs a:nth-child(2){box-shadow:inset 0 -3px 0 #7a4fd6}.tabs a:nth-child(3){box-shadow:inset 0 -3px 0 #41b6e6}.cols{display:block!important}.item,.note,.week{animation:none!important}.note{margin-bottom:10px}.keybar{display:flex!important}</style></head><body><title>Jarvis School Assistant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a student's planner, quick to scan between shifts
+   IDEA a school agenda book: blue cover band, ruled week spread, highlighter on today
+   PICTURE the week spread itself: 7 day columns with due work stamped in, today highlighted
+   COLOUR white paper, ink, ultramarine cover #2440d8, highlighter yellow #ffd84a, red for late
+   TYPE Archivo 800 display + Inter text
+   LAYOUT title on the blue band, week spread full width under it; tabs and lists below. Phone: week becomes a vertical day list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1220);--ink:light-dark(#121420,#eef0f8);--mute:light-dark(#5b6076,#a4a9c0);--line:light-dark(#e3e6ef,#262b40);--panel:light-dark(#f5f7fc,#161a2c);--blue:light-dark(#2440d8,#6d82ff);--cover:light-dark(#2440d8,#1b2a8f);--hi:#ffd84a;--late:light-dark(#d4281c,#ff6b5e);--ok:light-dark(#127a4a,#4fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.cover{background:var(--cover);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.cover .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;opacity:.85}
+.stats{display:flex;gap:28px}
+.stat b{display:block;font:800 34px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;opacity:.85}
+.stat.late b{color:var(--hi)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.day{border-right:1px solid var(--line);min-height:190px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.day:last-child{border-right:0}
+.day h3{margin:0 0 4px;font:700 14px/1.2 Archivo,sans-serif;display:flex;justify-content:space-between;color:var(--mute)}
+.day h3 b{font-size:22px;color:var(--ink)}
+.day.today{background:color-mix(in srgb,var(--hi) 22%,var(--bg))}
+.day.today h3 b{background:var(--hi);color:#121420;border-radius:6px;padding:0 6px}
+.chip{font-size:13px;line-height:1.3;padding:6px 8px;border-radius:7px;background:var(--panel);border-left:4px solid var(--c,var(--blue));cursor:pointer;text-align:left;color:var(--ink);border-top:0;border-right:0;border-bottom:0;font-family:inherit}
+.chip.done{opacity:.45;text-decoration:line-through}
+.chip small{display:block;color:var(--mute)}
+.weeknav{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.weeknav h2{margin:0 auto 0 0;font:700 20px Archivo,sans-serif}
+button{font:500 15px Inter,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--blue)}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:none;color:var(--mute);font-weight:600;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h3{margin:0 0 12px;font:700 17px Archivo,sans-serif}
+form{display:grid;gap:10px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+input,select,textarea{font:16px Inter,sans-serif;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);border-left:5px solid var(--c,var(--blue))}
+.item input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--blue)}
+.item h4{margin:0;font-size:16px;font-weight:600}
+.item.done h4{text-decoration:line-through;color:var(--mute)}
+.meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.meta .lt{color:var(--late);font-weight:600}
+.det{font-size:14px;margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.x{border:0;background:none;color:var(--mute);padding:4px 8px;min-height:32px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filters button{min-height:34px;padding:5px 12px;font-size:14px;border-radius:99px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.note header{display:flex;gap:8px;align-items:start;justify-content:space-between;flex-wrap:wrap}
+.note h4{margin:0;font-size:16px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--blue)) 18%,transparent);color:var(--ink);white-space:nowrap}
+.key{background:var(--hi);color:#121420}
+.body{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;max-height:420px;overflow:auto}
+.copied{color:var(--ok)!important;border-color:var(--ok)!important}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a{font-size:14px;font-weight:600;text-decoration:none;padding:5px 10px;border-radius:7px;border:1px solid var(--line);color:var(--blue)}
+.links a.k{background:var(--hi);border-color:var(--hi);color:#121420}
+.keybar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 18px}
+.keybar>span{font:700 14px Archivo,sans-serif;color:var(--mute);margin-right:4px}
+.keybar a{font-size:14px;font-weight:600;text-decoration:none;padding:6px 12px;border-radius:99px;background:var(--hi);color:#121420;border-left:5px solid var(--c,var(--blue))}
+.note.flash{outline:3px solid var(--hi);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.avg{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:14px}
+.avg div{padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.avg b{display:block;font:800 28px Archivo,sans-serif}
+.trans{margin-top:28px}
+.trans h3{font:700 20px Archivo,sans-serif;margin:0 0 12px}
+.term{margin-top:18px}
+.term h4{margin:0 0 6px;font:700 15px Archivo,sans-serif;display:flex;justify-content:space-between;gap:12px;color:var(--mute)}
+.gl{font-weight:700;white-space:nowrap}
+.gl.lo{color:var(--late)}
+.ap{font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--blue);color:#fff;margin-left:6px;vertical-align:2px}
+.fine{font-size:13px;color:var(--mute);margin:8px 0 0}
+.teach{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start}
+.tcards{display:grid;gap:8px}
+.tcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-left:6px solid var(--c);padding:12px 14px}
+.tcard b{font:700 17px Archivo,sans-serif}
+.tcard span{font-size:13px;color:var(--mute)}
+.tcard[aria-pressed=true]{background:color-mix(in srgb,var(--c) 14%,var(--bg));border-color:var(--c)}
+.chat{display:flex;flex-direction:column;gap:10px}
+.chat h3{margin:0}
+.tmsgs{display:flex;flex-direction:column;gap:8px;max-height:480px;min-height:220px;overflow:auto;padding:4px}
+.msg{padding:10px 14px;border-radius:12px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff}
+.msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;padding:5px 12px;font-size:14px;border-radius:99px}
+.fcwrap{display:grid;gap:14px;max-width:760px}
+.fcard{min-height:260px;border-radius:16px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;text-align:center;padding:28px;cursor:pointer;border-top:8px solid var(--c,var(--blue))}
+.fcard small{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
+.fcard p{margin:0;font:700 clamp(22px,3.4vw,32px)/1.2 Archivo,sans-serif}
+.fcard.back{background:color-mix(in srgb,var(--hi) 20%,var(--bg))}
+.fcbtns{display:flex;flex-wrap:wrap;gap:8px}
+.fcbtns .ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok)}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#mic{background:#e4002b;border-color:#e4002b;color:#fff;font-weight:700;min-width:110px}
+#mic[aria-pressed=true]{background:#0b0b0d;border-color:#e4002b;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,#e4002b 30%,transparent)}}
+@media(prefers-reduced-motion:reduce){#mic[aria-pressed=true]{animation:none}}
+#speak[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.reqs{display:grid;gap:6px;margin-top:4px}
+.reqs h4{margin:6px 0 0;font:700 14px Archivo,sans-serif;color:var(--mute)}
+.req{font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);display:flex;justify-content:space-between;gap:10px}
+.req em{font-style:normal;font-weight:600;white-space:nowrap}
+.req em.done{color:var(--ok)}
+#tform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+@media(max-width:700px){.teach{grid-template-columns:minmax(0,1fr)}.tcards{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}}
+.empty{padding:22px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
+.status{font-size:14px;color:var(--mute);margin-top:8px}
+.lane{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lane>div{background:var(--panel);border-radius:12px;padding:12px;border:1px solid var(--line)}
+.lane h4{margin:0 0 8px;font:700 15px Archivo,sans-serif}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.week{grid-template-columns:minmax(0,1fr)}.day{border-right:0;border-bottom:1px solid var(--line);min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.day h3{width:100%}.stats{gap:18px}}
+@media(prefers-reduced-motion:no-preference){.chip,.item{transition:opacity .2s}}
+
+:root{color-scheme:dark;--bg:transparent;--ink:#f3f3f6;--mute:#a3a7b8;--line:rgba(255,255,255,.1);--panel:rgba(16,16,22,.62);--blue:#41b6e6;--cover:transparent;--hi:#e4002b;--late:#ff4d5e;--ok:#4fd08f}
+body{background:#030308}
+#galaxy{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 20% 10%,#120a1f 0%,#05050c 45%,#000 100%)}
+.cover{background:transparent!important;color:#f3f3f6}
+.cover h1{color:#fff}
+.stat.late b{color:#e4002b}
+.band:not(.cover):not(.feature){background:transparent}
+.week,.item,.note,.panel,.avg div,.term table,.lane>div,.fcard,.tcard,.req,.statband div{background:rgba(14,14,20,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:rgba(255,255,255,.1);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.week{border-radius:18px}
+.day{border-color:rgba(255,255,255,.08)}
+.day.today{background:rgba(228,0,43,.14)}
+.day.today h3 b{background:#e4002b;color:#fff}
+.chip{background:rgba(255,255,255,.06)}
+.tabs{border-bottom:1px solid rgba(255,255,255,.12);gap:6px;padding-bottom:0}
+.tabs button{color:#a3a7b8;font:700 15px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:10px 10px 0 0;padding:12px 18px}
+.tabs button:hover{color:#fff;background:rgba(255,255,255,.05)}
+.tabs button[aria-selected=true]{color:#fff;background:linear-gradient(180deg,rgba(228,0,43,.35),rgba(228,0,43,.08));box-shadow:inset 0 -3px 0 #e4002b,0 0 24px rgba(228,0,43,.35)}
+.tabs button[data-t=psych][aria-selected=true]{background:linear-gradient(180deg,rgba(122,79,214,.45),rgba(122,79,214,.1));box-shadow:inset 0 -3px 0 #7a4fd6,0 0 24px rgba(122,79,214,.45)}
+.tabs button[data-t=notes][aria-selected=true]{background:linear-gradient(180deg,rgba(65,182,230,.35),rgba(65,182,230,.08));box-shadow:inset 0 -3px 0 #41b6e6,0 0 24px rgba(65,182,230,.35)}
+.tabs button:nth-child(4)[aria-selected=true]{background:linear-gradient(180deg,rgba(65,182,230,.35),rgba(65,182,230,.08));box-shadow:inset 0 -3px 0 #41b6e6,0 0 24px rgba(65,182,230,.35)}
+.keybar a{background:#e4002b;color:#fff;border-left-color:#41b6e6;box-shadow:0 0 18px rgba(228,0,43,.35)}
+.keybar>span{color:#41b6e6}
+.filters button{background:rgba(255,255,255,.05);color:#f3f3f6;border-color:rgba(255,255,255,.12)}
+.filters button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+button{background:rgba(255,255,255,.05);color:#f3f3f6;border-color:rgba(255,255,255,.14)}
+button.pri{background:#e4002b;border-color:#e4002b;color:#fff}
+.links a{border-color:rgba(255,255,255,.14);color:#41b6e6}
+.links a.k{background:#e4002b;border-color:#e4002b;color:#fff}
+.tag{background:rgba(65,182,230,.18)}
+.key{background:#e4002b;color:#fff}
+.body a{color:#41b6e6}
+.empty{border-color:rgba(255,255,255,.14);color:#a3a7b8}
+input,select,textarea{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.14);color:#f3f3f6}
+.fcard.back{background:rgba(228,0,43,.18)}
+.prog{background:rgba(255,255,255,.1)}
+.inspo a,.led,.vid{background:rgba(14,14,20,.6)}
+th,td{border-color:rgba(255,255,255,.08)}
+.week,.item,.note{animation:floaty 7s ease-in-out infinite}
+.item:nth-child(2n),.note:nth-child(2n){animation-delay:-3.5s}
+@keyframes floaty{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.week,.item,.note{animation:none}}
+
+.orbwrap{position:relative;display:grid;gap:10px;justify-items:center;text-align:center}
+#orb{width:min(100%,320px);aspect-ratio:1;display:block;cursor:ns-resize;touch-action:none;border-radius:50%}
+.orbname{font:800 26px/1 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.orbcls{font-size:14px;color:var(--mute);margin:2px 0 0}
+.orbnav{display:flex;gap:8px;align-items:center}
+.orbnav button{min-height:36px;padding:6px 12px}
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transition:transform .2s,background .2s}
+.dots i.on{background:var(--c);transform:scale(1.4);box-shadow:0 0 10px var(--c)}
+.orbhint{font-size:12px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
+.tcards{display:none}
+@media(max-width:700px){#orb{width:min(100%,240px)}}
+
+.cols>.panel,[data-p=learn]>.panel,[data-t=grades],[data-p=grades],[data-t=teach],[data-p=teach],.x,.item input[type=checkbox]{display:none!important}
+.cols{grid-template-columns:minmax(0,1fr)!important}
+.item{grid-template-columns:minmax(0,1fr)!important}
+
+.hero{position:relative;background:transparent;color:#f5f5f7;min-height:100svh;display:grid;place-items:center;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px) + 12vh) max(5vw,16px) 10vh;text-align:center}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.hero .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,.15),rgba(0,0,0,.75) 70%),linear-gradient(180deg,rgba(0,0,0,.4),transparent 30%,transparent 60%,#000)}
+.hero .in{position:relative;max-width:980px}
+.eyebrow{font:600 clamp(13px,1.3vw,16px)/1 Inter,sans-serif;letter-spacing:.3em;color:#41b6e6;text-transform:uppercase;margin:0 0 18px}
+.hero h1{font:800 clamp(64px,13vw,190px)/.88 Archivo,Inter,sans-serif;letter-spacing:-.045em;margin:0;color:#fff}
+.hero h1 span{color:#e4002b}
+.hero h2{font:600 clamp(22px,3.4vw,44px)/1.12 Inter,sans-serif;letter-spacing:-.02em;margin:18px auto 0;max-width:22ch;color:#f5f5f7}
+.hero p.lede{font:400 clamp(16px,1.6vw,21px)/1.45 Inter,sans-serif;color:#a1a1a6;max-width:52ch;margin:18px auto 0}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.cta a{font:600 17px Inter,sans-serif;padding:14px 26px;border-radius:999px;text-decoration:none;background:#fff;color:#000;transition:transform .2s}
+.cta a.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+.cta a:hover{transform:scale(1.04)}
+.stars{display:flex;gap:10px;justify-content:center;margin-bottom:22px}
+.stars svg{width:22px;height:22px;fill:#e4002b}
+.scrollcue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(255,255,255,.4);border-radius:14px}
+.scrollcue::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{50%{transform:translateY(14px);opacity:.2}}
+.feature{background:transparent;color:#f5f5f7;padding:clamp(60px,9vw,140px) max(5vw,16px)}
+.feature .wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px);align-items:center}
+.feature.flip .wrap{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.feature.flip .copy{order:2}
+.feature h3{font:700 clamp(34px,5.2vw,72px)/1 Inter,sans-serif;letter-spacing:-.035em;margin:0 0 16px}
+.feature h3 em{font-style:normal;color:#41b6e6}
+.feature.gold h3 em{color:#f2cf3d}
+.feature p{font:400 clamp(17px,1.5vw,21px)/1.45 Inter,sans-serif;color:#a1a1a6;margin:0;max-width:40ch}
+.feature ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.feature li{font:500 16px/1.4 Inter,sans-serif;color:#f5f5f7;padding-left:22px;position:relative}
+.feature li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:50%;background:#e4002b}
+.panel3{position:relative;aspect-ratio:16/10;border-radius:28px;overflow:hidden;background:#111;box-shadow:0 40px 100px rgba(0,0,0,.7)}
+.panel3 video{width:100%;height:100%;object-fit:cover;display:block}
+.panel3 .label{position:absolute;left:18px;bottom:16px;font:600 13px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.on{opacity:1;transform:none}
+.statband{background:transparent;color:#f5f5f7;padding:0 max(5vw,16px) clamp(60px,8vw,120px)}
+.statband .wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.statband div{background:#111114;border-radius:22px;padding:26px 22px;text-align:center}
+.statband b{display:block;font:800 clamp(40px,6vw,72px)/1 Archivo,Inter,sans-serif;letter-spacing:-.04em;color:#fff}
+.statband small{font:600 13px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#41b6e6}
+.cover{background:#000!important}
+.cover h1{font:800 44px Archivo,sans-serif;letter-spacing:-.03em}
+@media(max-width:820px){.feature .wrap,.feature.flip .wrap{grid-template-columns:minmax(0,1fr)}.feature.flip .copy{order:0}.statband .wrap{grid-template-columns:repeat(3,minmax(0,1fr))}.statband div{padding:16px 8px}}
+@media(prefers-reduced-motion:reduce){.scrollcue::after{animation:none}.reveal{opacity:1;transform:none;transition:none}}
+
+:root{color-scheme:dark;--bg:transparent;--ink:#f3f3f6;--mute:#a3a7b8;--line:rgba(255,255,255,.1);--panel:rgba(16,16,22,.62);--blue:#41b6e6;--cover:transparent;--hi:#e4002b;--late:#ff4d5e;--ok:#4fd08f}
+body{background:#030308}
+#galaxy{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 20% 10%,#120a1f 0%,#05050c 45%,#000 100%)}
+.cover{background:transparent!important;color:#f3f3f6}
+.cover h1{color:#fff}
+.stat.late b{color:#e4002b}
+.band:not(.cover):not(.feature){background:transparent}
+.week,.item,.note,.panel,.avg div,.term table,.lane>div,.fcard,.tcard,.req,.statband div{background:rgba(14,14,20,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:rgba(255,255,255,.1);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.week{border-radius:18px}
+.day{border-color:rgba(255,255,255,.08)}
+.day.today{background:rgba(228,0,43,.14)}
+.day.today h3 b{background:#e4002b;color:#fff}
+.chip{background:rgba(255,255,255,.06)}
+.tabs{border-bottom:1px solid rgba(255,255,255,.12);gap:6px;padding-bottom:0}
+.tabs button{color:#a3a7b8;font:700 15px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:10px 10px 0 0;padding:12px 18px}
+.tabs button:hover{color:#fff;background:rgba(255,255,255,.05)}
+.tabs button[aria-selected=true]{color:#fff;background:linear-gradient(180deg,rgba(228,0,43,.35),rgba(228,0,43,.08));box-shadow:inset 0 -3px 0 #e4002b,0 0 24px rgba(228,0,43,.35)}
+.tabs button:nth-child(2)[aria-selected=true]{background:linear-gradient(180deg,rgba(65,182,230,.35),rgba(65,182,230,.08));box-shadow:inset 0 -3px 0 #41b6e6,0 0 24px rgba(65,182,230,.35)}
+.tabs button:nth-child(4)[aria-selected=true]{background:linear-gradient(180deg,rgba(65,182,230,.35),rgba(65,182,230,.08));box-shadow:inset 0 -3px 0 #41b6e6,0 0 24px rgba(65,182,230,.35)}
+.keybar a{background:#e4002b;color:#fff;border-left-color:#41b6e6;box-shadow:0 0 18px rgba(228,0,43,.35)}
+.keybar>span{color:#41b6e6}
+.filters button{background:rgba(255,255,255,.05);color:#f3f3f6;border-color:rgba(255,255,255,.12)}
+.filters button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+button{background:rgba(255,255,255,.05);color:#f3f3f6;border-color:rgba(255,255,255,.14)}
+button.pri{background:#e4002b;border-color:#e4002b;color:#fff}
+.links a{border-color:rgba(255,255,255,.14);color:#41b6e6}
+.links a.k{background:#e4002b;border-color:#e4002b;color:#fff}
+.tag{background:rgba(65,182,230,.18)}
+.key{background:#e4002b;color:#fff}
+.body a{color:#41b6e6}
+.empty{border-color:rgba(255,255,255,.14);color:#a3a7b8}
+input,select,textarea{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.14);color:#f3f3f6}
+.fcard.back{background:rgba(228,0,43,.18)}
+.prog{background:rgba(255,255,255,.1)}
+.inspo a,.led,.vid{background:rgba(14,14,20,.6)}
+th,td{border-color:rgba(255,255,255,.08)}
+.week,.item,.note{animation:floaty 7s ease-in-out infinite}
+.item:nth-child(2n),.note:nth-child(2n){animation-delay:-3.5s}
+@keyframes floaty{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.week,.item,.note{animation:none}}
+
+[hidden]{display:none!important}
+.tabs:has([data-t=psych][aria-selected=true])~.keybar,.tabs:has([data-t=practice][aria-selected=true])~.keybar{display:none}
+.psy{display:grid;gap:26px}
+.psy h2{font:800 clamp(30px,4.6vw,54px)/1 Archivo,sans-serif;letter-spacing:-.03em;margin:0}
+.psy h2 em{font-style:normal;color:#7a4fd6}
+.psy .lede{color:var(--mute);max-width:62ch;margin:8px 0 0;font-size:17px}
+.pnav{display:flex;flex-wrap:wrap;gap:6px}
+.pnav button{min-height:36px;padding:6px 14px;border-radius:99px;font-size:14px}
+.pnav button[aria-pressed=true]{background:#7a4fd6;border-color:#7a4fd6;color:#fff}
+.pbox{background:rgba(14,14,20,.6);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:clamp(16px,2.4vw,28px)}
+.pbox h3{font:700 22px Archivo,sans-serif;margin:0 0 4px}
+.pbox .why{color:var(--mute);margin:0 0 16px;font-size:15px;max-width:70ch}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.term2{border-left:4px solid #7a4fd6;background:rgba(255,255,255,.04);border-radius:8px;padding:10px 12px}
+.term2.sub{border-left-color:#41b6e6;margin-left:14px}
+.term2 b{display:block;font:700 16px Archivo,sans-serif;color:#fff}
+.term2 span{font-size:14px;color:#c9ccd6}
+.term2 i{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:3px}
+.tricks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.tricks div{background:rgba(122,79,214,.14);border:1px solid rgba(122,79,214,.4);border-radius:12px;padding:12px 14px;font-size:15px}
+.tricks b{color:#fff}
+.qz{display:grid;gap:14px;max-width:820px}
+.qz .scen{font:600 clamp(19px,2.4vw,26px)/1.3 Inter,sans-serif;color:#fff;margin:0;min-height:3.9em}
+.qz .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qz .opts button{min-height:52px;text-align:left;font-size:16px;font-weight:600}
+.qz .opts button.right{background:#127a4a;border-color:#4fd08f;color:#fff}
+.qz .opts button.wrong{background:#7a1220;border-color:#e4002b;color:#fff}
+.qz .fb{min-height:3em;font-size:15px;color:#c9ccd6;margin:0}
+.qz .bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font:700 15px Archivo,sans-serif}
+.qz .bar span b{font-size:22px;color:#fff}
+.missed{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.missed span{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(228,0,43,.2);border:1px solid rgba(228,0,43,.5)}
+@media(max-width:600px){.qz .opts{grid-template-columns:minmax(0,1fr)}.term2.sub{margin-left:8px}}
+</style>
+
+
+
+
+
+<section class="hero" aria-label="Intro">
+  <video src="clips/drive.mp4" poster="clips/poster.jpg" autoplay="" muted="" loop="" playsinline=""></video><div class="shade"></div>
+  <div class="in"><div class="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,2.00 14.10,8.36 20.66,7.00 16.20,12.00 20.66,17.00 14.10,15.64 12.00,22.00 9.90,15.64 3.34,17.00 7.80,12.00 3.34,7.00 9.90,8.36"></polygon></svg><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,2.00 14.10,8.36 20.66,7.00 16.20,12.00 20.66,17.00 14.10,15.64 12.00,22.00 9.90,15.64 3.34,17.00 7.80,12.00 3.34,7.00 9.90,8.36"></polygon></svg><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,2.00 14.10,8.36 20.66,7.00 16.20,12.00 20.66,17.00 14.10,15.64 12.00,22.00 9.90,15.64 3.34,17.00 7.80,12.00 3.34,7.00 9.90,8.36"></polygon></svg><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,2.00 14.10,8.36 20.66,7.00 16.20,12.00 20.66,17.00 14.10,15.64 12.00,22.00 9.90,15.64 3.34,17.00 7.80,12.00 3.34,7.00 9.90,8.36"></polygon></svg></div>
+    <p class="eyebrow">Liam Enterprises</p>
+    <h1>Jarvis<span>.</span></h1>
+    <h2>Your school, run like a business.</h2>
+    <p class="lede">Every assignment, answer key and study sheet in one place. Talk to it. It teaches you back, and researches your classes while you sleep.</p>
+    <div class="cta"><a href="#thisweek">See this week</a><a class="ghost" href="#keys">Answer keys</a><a class="ghost" href="#sec-psych" data-go-psych="lesson" style="border-color:#7a4fd6;background:rgba(122,79,214,.25)">Psych test prep</a></div>
+  </div>
+</section>
+<section class="feature"><div class="wrap">
+  <div class="copy reveal on"><h3>Stack <em>knowledge</em> like it's money.</h3><p>Grades are the first bag. Jarvis keeps every due date, links each assignment to its key, and turns study sheets into flashcards.</p>
+  <ul><li>Week view with everything due</li><li>Answer keys, one tap to copy</li><li>Flashcards built from your notes</li></ul></div>
+  <div class="panel3 reveal on"><video src="clips/cash.mp4" autoplay="" muted="" loop="" playsinline="" preload="metadata"></video><span class="label">The vault</span></div>
+</div></section>
+<section class="feature flip gold"><div class="wrap">
+  <div class="copy reveal on"><h3>Six teachers. <em>Zero</em> excuses.</h3><p>One AI tutor per class plus a business coach. Ask by voice, get quizzed, hear it read back. Send anything hard to research and it's a study sheet by morning.</p>
+  <ul><li>Voice in, voice out</li><li>Quiz mode, one question at a time</li><li>Nightly research and a daily brief</li></ul></div>
+  <div class="panel3 reveal on"><video src="clips/ice.mp4" autoplay="" muted="" loop="" playsinline="" preload="metadata"></video><span class="label">Shine</span></div>
+</div></section>
+<section class="statband"><div class="wrap"><div class="reveal on"><b id="ledDue">24</b><small>Due this week</small></div><div class="reveal on"><b id="ledKeys">14</b><small>Answer keys</small></div><div class="reveal on"><b id="ledCls">5</b><small>Classes</small></div></div></section>
+<a id="thisweek"></a><header class="band cover"><div class="wrap">
+  <div><h1>School Tracker</h1><p class="sub" id="subline">Assignments, study sheets and answer keys · updated Dec 8, 2026</p></div>
+  <div class="stats"><div class="stat late"><b id="sLate">1</b><span>late</span></div><div class="stat"><b id="sWeek">24</b><span>due this week</span></div><div class="stat"><b id="sDone">0</b><span>done</span></div></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <div class="weeknav"><h2 id="weekTitle">This week</h2></div>
+  <div class="week" id="week"><div class="day"><h3>Mon<b>7</b></h3><div class="chip" style="--c: #e0662b;">Watch Monday 12/7 notes video (slides #13–19)<small>AP Environmental Science</small></div></div><div class="day today"><h3>Tue<b>8</b></h3><div class="chip" style="--c: #e0662b;">Watch Tuesday 12/8 notes video (slides #20–26)<small>AP Environmental Science</small></div><div class="chip" style="--c: #b8336a;">Take the 4.2 quiz<small>AP World History</small></div><div class="chip" style="--c: #2440d8;">Find a 2nd digital piece on Empathy for DRT #2<small>21st Century Literacy</small></div><div class="chip" style="--c: #b8336a;">Complete the recommended 4.3 reading<small>AP World History</small></div><div class="chip" style="--c: #b8336a;">Copy 4.3 notes + work on vocab<small>AP World History</small></div><div class="chip" style="--c: #b8336a;">4.2 Reading and ?'s: Origins of Oceanic Connections<small>AP World History</small></div><div class="chip" style="--c: #e0662b;">Power of the Pyramids: finish with group + turn in<small>AP Environmental Science</small></div><div class="chip" style="--c: #0f8ea8;">Topic 1.2 Activity, Part 1: Core Democratic Values<small>Government</small></div><div class="chip" style="--c: #2440d8;">Add "Danger" to DRT #2 as first digital piece<small>21st Century Literacy</small></div><div class="chip" style="--c: #e0662b;">Power of the Pyramids Day 1: calculations + population graph<small>AP Environmental Science</small></div></div><div class="day"><h3>Wed<b>9</b></h3><div class="chip" style="--c: #13915a;">Check Practice MC handout against the key<small>AP Psychology</small></div><div class="chip" style="--c: #2440d8;">Read TOWM Ch. 3 for quiz<small>21st Century Literacy</small></div><div class="chip" style="--c: #0f8ea8;">Read Topic 1.3 chapter + Unit 1 Study Guide #8–10<small>Government</small></div><div class="chip" style="--c: #0f8ea8;">Read "America's Democracy Is in Decline"<small>Government</small></div><div class="chip" style="--c: #13915a;">Finish Unit 5.1 terms packet before class<small>AP Psychology</small></div><div class="chip" style="--c: #13915a;">Scenario/matching terms worksheet (review packet)<small>AP Psychology</small></div><div class="chip" style="--c: #2440d8;">TOWM Reading Record: add page numbers + exact quotes<small>21st Century Literacy</small></div><div class="chip" style="--c: #13915a;">Unit 5.1 Cognition TEST (60 MC)<small>AP Psychology</small></div><div class="chip" style="--c: #0f8ea8;">Topic 1.2 Activity, Part 2: your assigned question<small>Government</small></div><div class="chip" style="--c: #2440d8;">Practice Exam MC (final exam format)<small>21st Century Literacy</small></div><div class="chip" style="--c: #2440d8;">21st C Lit Anticipation Guide Questionnaire<small>21st Century Literacy</small></div></div><div class="day"><h3>Thu<b>10</b></h3></div><div class="day"><h3>Fri<b>11</b></h3><div class="chip" style="--c: #e0662b;">Unit 4 Focus Questions<small>AP Environmental Science</small></div><div class="chip" style="--c: #2440d8;">Digital Reading Tracker entries 2–20<small>21st Century Literacy</small></div></div><div class="day"><h3>Sat<b>12</b></h3></div><div class="day"><h3>Sun<b>13</b></h3></div></div>
+  
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <nav class="tabs" id="keys"><a href="#sec-hw">Assignments</a><a href="#sec-psych">Psych test prep</a><a href="#sec-notes">Notes &amp; answer keys</a></nav>
+  <div class="keybar" id="keybar"><span>Answer keys</span><a href="#key-gov-p1" style="--c:#0f8ea8">Government: Topic 1.2 Activity, Part 1</a><a href="#key-gov-p2" style="--c:#0f8ea8">Government: Topic 1.2 Activity, Part 2: all 4 questions</a><a href="#study-gov-article" style="--c:#0f8ea8">Government: Study sheet: "America's Democracy Is in Decline"</a><a href="#study-gov-13" style="--c:#0f8ea8">Government: Topic 1.3 Constitutional Principles: study sheet</a><a href="#key-world-oceanic" style="--c:#b8336a">AP World History: Origins of Oceanic Connections</a><a href="#study-lit-ch2" style="--c:#2440d8">21st Century Literacy: TOWM Ch. 2 quiz review</a><a href="#study-towm-ch3" style="--c:#2440d8">21st Century Literacy: TOWM Ch. 3 quiz review</a><a href="#study-psych-cognition" style="--c:#13915a">AP Psychology: Unit 5.1 Cognition test: study sheet</a><a href="#key-psych-practicemc" style="--c:#13915a">AP Psychology: Cognition Practice MC answers</a><a href="#key-lit-drt2" style="--c:#2440d8">21st Century Literacy: Digital Reading Tracker #2</a><a href="#key-lit-anticip" style="--c:#2440d8">21st Century Literacy: TOWM Anticipation Guide: suggested answers</a><a href="#study-lit-rhet" style="--c:#2440d8">21st Century Literacy: Rhetorical devices: final exam study sheet</a><a href="#study-world-43" style="--c:#b8336a">AP World History: 4.3 Columbian Exchange: notes + vocab</a><a href="#study-apes-germany" style="--c:#e0662b">AP Environmental Science: Power of the Pyramids: Germany</a></div>
+
+  <h2 id="sec-hw" style="font:800 clamp(28px,4vw,44px)/1 Archivo,sans-serif;letter-spacing:-.03em;margin:48px 0 16px;color:#fff">All assignments</h2><div data-p="hw" class="cols">
+    <div><div class="list" id="hwList"><div class="item" id="it-pop-video1" style="--c:#e0662b"><div><h4>Watch Monday 12/7 notes video (slides #13–19)</h4><div class="meta"><span>AP Environmental Science</span><span class="lt">Late · Due Mon, Dec 7</span></div><p class="det">Your country is Germany (from the groups doc), so this video mainly shows how to do the calculations.</p><div class="links"><a href="https://drive.google.com/file/d/1IeomH2isJZ6ce7kpgmlfvrkmbEQ_uB7K/view" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-pop-video2" style="--c:#e0662b"><div><h4>Watch Tuesday 12/8 notes video (slides #20–26)</h4><div class="meta"><span>AP Environmental Science</span><span class="">Due Tue, Dec 8</span></div><p class="det">Shows your Day 2 group.</p><div class="links"><a href="https://drive.google.com/file/d/1TYOOf7SUXqpOPMJNzZJinYb7xSkNhkk0/view" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-world-42quiz" style="--c:#b8336a"><div><h4>Take the 4.2 quiz</h4><div class="meta"><span>AP World History</span><span class="">Due Tue, Dec 8</span></div><p class="det">Sub day (teacher out). Topic 4.2 is Exploration: Causes and Events. Your Oceanic Connections notes cover a lot of it.</p><div class="links"><a class="k" href="#key-world-oceanic">Answer key →</a></div></div><span></span></div><div class="item" id="it-eng-drt2b" style="--c:#2440d8"><div><h4>Find a 2nd digital piece on Empathy for DRT #2</h4><div class="meta"><span>21st Century Literacy</span><span class="">Due Tue, Dec 8</span></div><p class="det">Paired source picked: Brené Brown on Empathy (RSA Short). Full entry is in the key.</p><div class="links"><a class="k" href="#key-lit-drt2">Answer key →</a><a href="https://docs.google.com/document/d/1fpcCjspm1MistG6U-Z80PBf8cj8whGFHpXfPvYtpblk/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-world-43reading" style="--c:#b8336a"><div><h4>Complete the recommended 4.3 reading</h4><div class="meta"><span>AP World History</span><span class="">Due Tue, Dec 8</span></div><p class="det">Send me the reading and I'll pull out the key points and answer any questions with it.</p><div class="links"><a class="k" href="#study-world-43">Answer key →</a></div></div><span></span></div><div class="item" id="it-world-43notes" style="--c:#b8336a"><div><h4>Copy 4.3 notes + work on vocab</h4><div class="meta"><span>AP World History</span><span class="">Due Tue, Dec 8</span></div><p class="det">Topic 4.3 is the Columbian Exchange. Send me the notes or vocab list and I'll make a study sheet.</p><div class="links"><a class="k" href="#study-world-43">Answer key →</a></div></div><span></span></div><div class="item" id="it-world-oceanic" style="--c:#b8336a"><div><h4>4.2 Reading and ?'s: Origins of Oceanic Connections</h4><div class="meta"><span>AP World History</span><span class="">Due Tue, Dec 8</span></div><p class="det">Due TODAY in Classroom. Your during-reading answers are done. The last after-reading question is blank; the key has an answer for it plus a stronger version of the first one.</p><div class="links"><a class="k" href="#key-world-oceanic">Answer key →</a></div></div><span></span></div><div class="item" id="it-pop-lab2" style="--c:#e0662b"><div><h4>Power of the Pyramids: finish with group + turn in</h4><div class="meta"><span>AP Environmental Science</span><span class="">Due Tue, Dec 8</span></div><p class="det">You're in Day 2 Group 1. Your group needs one graph from each country. Turn it in to the inbox.</p><div class="links"><a class="k" href="#study-apes-germany">Answer key →</a><a href="https://drive.google.com/file/d/1w-SVeSQwRtIjLQBe9050dUDVI1qbQP1I/view" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-gov-act-p1" style="--c:#0f8ea8"><div><h4>Topic 1.2 Activity, Part 1: Core Democratic Values</h4><div class="meta"><span>Government</span><span class="">Due Tue, Dec 8</span></div><p class="det">Write 2–3 sentences per value, then check against slides #17–22. Answer key is in Notes.</p><div class="links"><a class="k" href="#key-gov-p1">Answer key →</a><a href="https://docs.google.com/document/d/1nH67Dfr3X7yreqiatfZxYvKlvMdzk31VA2YmZfAch8c/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-eng-drt2a" style="--c:#2440d8"><div><h4>Add "Danger" to DRT #2 as first digital piece</h4><div class="meta"><span>21st Century Literacy</span><span class="">Due Tue, Dec 8</span></div><p class="det">Digital Reading Tracker entry #2. Likely "The Danger of a Single Story" (Chimamanda Ngozi Adichie TED talk). Check the title with your teacher's link.</p><div class="links"><a class="k" href="#key-lit-drt2">Answer key →</a><a href="https://docs.google.com/document/d/1fpcCjspm1MistG6U-Z80PBf8cj8whGFHpXfPvYtpblk/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-pop-lab1" style="--c:#e0662b"><div><h4>Power of the Pyramids Day 1: calculations + population graph</h4><div class="meta"><span>AP Environmental Science</span><span class="">Due Tue, Dec 8</span></div><p class="det">Your country: GERMANY (3rd hour). Do the calculations and make its population pyramid graph. Send a photo of the Germany data page for the full math.</p><div class="links"><a class="k" href="#study-apes-germany">Answer key →</a><a href="https://docs.google.com/document/d/1OVil3cSu5VSuipAldlT1fbNLZ6Ha3tUC5COk5X9QsRk/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-psych-practicemc" style="--c:#13915a"><div><h4>Check Practice MC handout against the key</h4><div class="meta"><span>AP Psychology</span><span class="">Due Wed, Dec 9</span></div><p class="det">24 questions. Mark the ones you missed and look up why.</p><div class="links"><a class="k" href="#key-psych-practicemc">Answer key →</a></div></div><span></span></div><div class="item" id="it-eng-ch3" style="--c:#2440d8"><div><h4>Read TOWM Ch. 3 for quiz</h4><div class="meta"><span>21st Century Literacy</span><span class="">Due Wed, Dec 9</span></div><p class="det">Chapter 3 quiz tomorrow. Your Reading Record has a Ch. 3 summary, vocab and themes to review.</p><div class="links"><a class="k" href="#study-towm-ch3">Answer key →</a></div></div><span></span></div><div class="item" id="it-gov-13" style="--c:#0f8ea8"><div><h4>Read Topic 1.3 chapter + Unit 1 Study Guide #8–10</h4><div class="meta"><span>Government</span><span class="">Due Wed, Dec 9</span></div><p class="det">Constitutional Principles reading is section 1.3 of the textbook (short, about 2 pages). Study sheet is in Notes. Send me Unit 1 Study Guide questions #8–10 for a key.</p><div class="links"><a class="k" href="#study-gov-13">Answer key →</a><a href="https://docs.google.com/document/d/1wYftEf24BzJVirhDfa1X5T3j9en922Ll5zzhSb5W2kg/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-gov-article" style="--c:#0f8ea8"><div><h4>Read "America's Democracy Is in Decline"</h4><div class="meta"><span>Government</span><span class="">Due Wed, Dec 9</span></div><p class="det">Topic 1.2 article (Resources folder). Heat Check &amp; Exit Ticket on it in class tomorrow. Study sheet is in Notes.</p><div class="links"><a class="k" href="#study-gov-article">Answer key →</a><a href="https://docs.google.com/document/d/1jJe5EUNUSKnFqyC7aeiue0E4PzSy71YvR-lb0DCiKiA/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-psych-terms" style="--c:#13915a"><div><h4>Finish Unit 5.1 terms packet before class</h4><div class="meta"><span>AP Psychology</span><span class="">Due Wed, Dec 9</span></div><p class="det">Must be complete when you walk in tomorrow. Use the Quizlet and the Study Guide KEY.</p><div class="links"><a class="k" href="#study-psych-cognition">Answer key →</a><a href="https://quizlet.com/1111681620/ap-psychology-unit-51-cognition-2025-dy-flash-cards/" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-psych-worksheet" style="--c:#13915a"><div><h4>Scenario/matching terms worksheet (review packet)</h4><div class="meta"><span>AP Psychology</span><span class="">Due Wed, Dec 9</span></div><p class="det">Goes with the review packet from Friday. Answers are in DY's Cognition Study Guide KEY.</p><div class="links"><a class="k" href="#study-psych-cognition">Answer key →</a><a href="https://docs.google.com/document/d/1wOJWA6LWi499DZt2ribgL8lX5Tc_LtjzXyrGiJVV7Wg/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-eng-towm" style="--c:#2440d8"><div><h4>TOWM Reading Record: add page numbers + exact quotes</h4><div class="meta"><span>21st Century Literacy</span><span class="">Due Wed, Dec 9</span></div><p class="det">All 8 chapters are filled in. Swap "Ch. X" for page numbers and retype the paraphrased lines from the book.</p><div class="links"><a href="https://docs.google.com/document/d/1jhMDMHNLnRNgauU5UIUPyfHBCdA7Fp457Uu4D8dKwYQ/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-psych-cog-test" style="--c:#13915a"><div><h4>Unit 5.1 Cognition TEST (60 MC)</h4><div class="meta"><span>AP Psychology</span><span class="">Due Wed, Dec 9</span></div><p class="det">Tomorrow: 60 multiple choice questions. Charge your computer! Best prep is testing yourself or teaching someone. Study plan and practice MC answers are in Notes.</p><div class="links"><a class="k" href="#study-psych-cognition">Answer key →</a></div></div><span></span></div><div class="item" id="it-gov-act-p2" style="--c:#0f8ea8"><div><h4>Topic 1.2 Activity, Part 2: your assigned question</h4><div class="meta"><span>Government</span><span class="">Due Wed, Dec 9</span></div><p class="det">You get ONE of the 4 questions. Answers to all four are in Notes; use yours. Due date not given, so change it if needed.</p><div class="links"><a class="k" href="#key-gov-p2">Answer key →</a><a href="https://docs.google.com/document/d/1nH67Dfr3X7yreqiatfZxYvKlvMdzk31VA2YmZfAch8c/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-eng-mcquiz" style="--c:#2440d8"><div><h4>Practice Exam MC (final exam format)</h4><div class="meta"><span>21st Century Literacy</span><span class="">Due Wed, Dec 9</span></div><p class="det">Practice for the final exam format. Study sheet linked.</p><div class="links"><a class="k" href="#study-lit-rhet">Answer key →</a></div></div><span></span></div><div class="item" id="it-eng-anticip" style="--c:#2440d8"><div><h4>21st C Lit Anticipation Guide Questionnaire</h4><div class="meta"><span>21st Century Literacy</span><span class="">Due Wed, Dec 9</span></div><p class="det">Agree/disagree style questions before TOWM. Due date not given; change it if needed.</p><div class="links"><a class="k" href="#key-lit-anticip">Answer key →</a><a href="https://docs.google.com/document/d/1_Wcwf_H5t_wiOq2WoA2pqvsdYWizm0YZ0L8dudCKCKc/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-pop-fq" style="--c:#e0662b"><div><h4>Unit 4 Focus Questions</h4><div class="meta"><span>AP Environmental Science</span><span class="">Due Fri, Dec 11</span></div><p class="det">Ongoing homework. Due date not given, so change it when you know.</p><div class="links"><a href="https://docs.google.com/presentation/d/19LmKJW6TRRGvqgkxiNzJ_OfK6-M6IuqYFK1c9ueNNCA/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-eng-tracker" style="--c:#2440d8"><div><h4>Digital Reading Tracker entries 2–20</h4><div class="meta"><span>21st Century Literacy</span><span class="">Due Fri, Dec 11</span></div><p class="det">Entry #2 is done in the key. Entries 3–20 need the reflective questions from your teacher.</p><div class="links"><a class="k" href="#key-lit-drt2">Answer key →</a><a href="https://docs.google.com/document/d/1fpcCjspm1MistG6U-Z80PBf8cj8whGFHpXfPvYtpblk/edit" target="_blank" rel="noopener">Open assignment ↗</a></div></div><span></span></div><div class="item" id="it-eng-rhet" style="--c:#2440d8"><div><h4>Study Final Rhetorical Devices (Reference Docs)</h4><div class="meta"><span>21st Century Literacy</span><span class="">Due Fri, Dec 18</span></div><p class="det">Prep materials are posted in Reference Docs. Final date not given; set it when you know.</p><div class="links"><a class="k" href="#study-lit-rhet">Answer key →</a></div></div><span></span></div></div></div>
+    
+  </div>
+
+  <h2 id="sec-notes" style="font:800 clamp(28px,4vw,44px)/1 Archivo,sans-serif;letter-spacing:-.03em;margin:48px 0 16px;color:#fff">Notes and answer keys</h2><div data-p="notes" class="cols">
+    <div><div class="list" id="noteList"><article class="note" id="key-gov-p1" style="--c:#0f8ea8"><header><div><h4>Topic 1.2 Activity, Part 1: answer key</h4><div class="meta" style="margin-top:4px"><span class="tag">Government</span><span class="tag key">Answer key</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">1. LIFE (9 upheld / A undermined)
+Both scenarios are about whether the government protects people's access to clean, safe water, which is a basic necessity for staying healthy. The Bipartisan Infrastructure Law upheld the value of life by paying to replace lead pipes, while officials in Flint switched the water supply without treating it properly and poisoned residents. Together they show that government decisions about infrastructure decide whether people are protected from harm.
+
+2. INDIVIDUAL LIBERTY (2 upheld / C undermined)
+Both scenarios involve the government trying to limit freedom of speech or the press and the Supreme Court deciding whether it can. In Mahanoy v. B.L., the Court ruled that a public school went too far by punishing a student for an off-campus Snapchat post. In the Pentagon Papers case, the government tried to stop newspapers from publishing (prior restraint), which undermined liberty until the Court overturned it.
+
+3. EQUALITY (3 upheld / G undermined)
+Both scenarios are about whether a group of people is treated fairly under the law. The Pregnant Workers Fairness Act upholds equality by requiring employers to give pregnant workers reasonable accommodations so they keep the same job opportunities. The 2017 travel ban undermined equality by barring travelers based on their national origin and religion.
+
+4. PURSUIT OF HAPPINESS (4 upheld / K undermined)
+Both scenarios deal with a person's right to make personal life choices that do not harm anyone else. Obergefell v. Hodges protected people's freedom to marry the person they choose. Andrew Johnson was forced to cut his dreadlocks or forfeit his wrestling match, which pressured him to give up a personal and cultural choice about his appearance that harmed no one.
+
+5. JUSTICE (11 upheld / B undermined)
+Both scenarios are about whether the legal system follows fair procedures and gives punishments that fit the crime. The First Step Act upheld justice by reforming federal sentencing and expanding job training for prisoners. At Guantánamo Bay, suspects were held for years without charges or trials, which denied them due process.
+
+6. RULE OF LAW (7 upheld / D undermined)
+Both scenarios involve whether the president has to follow the law like everyone else. Nixon undermined the rule of law by claiming executive privilege to keep the Watergate tapes from investigators. In United States v. Nixon, the Supreme Court made him turn the tapes over, which proved that no one, not even the president, is above the law.
+
+7. COMMON GOOD (6 upheld / H undermined)
+Both scenarios are about whether leaders put the well-being of the whole community first. The CARES Act sent relief checks, unemployment aid and small-business loans to help the country get through COVID. The EpiPen price spike undermined the common good because a company raised the price of a life-saving medicine by over 400%, putting profit ahead of people's health.
+
+8. POPULAR SOVEREIGNTY (1 upheld / I undermined)
+Both scenarios show whether the government respects the power of the people expressed through voting. Automatic voter registration and mail-in voting upheld popular sovereignty by making it easier for citizens to vote. Utah lawmakers undermined it by restricting a Medicaid expansion that the voters themselves had approved, which overrode the people's decision.
+
+9. MAJORITY RULE WITH MINORITY RIGHTS (8 upheld / E undermined)
+Both scenarios are about whether the majority protects the rights and political voice of smaller groups. The Respect for Marriage Act makes sure same-sex and interracial couples keep legal recognition of their marriages in every state. Partisan and racial gerrymandering undermines this value because the group in power draws district lines that weaken the voting power of racial and ethnic minorities.
+
+10. DIVERSITY (5 upheld / J undermined)
+Both scenarios are about whether government includes and values people from different backgrounds and viewpoints. Ketanji Brown Jackson's appointment added the first Black woman and a former public defender to the Supreme Court. The Tennessee House undermined diversity by expelling two Black lawmakers, which silenced them and the constituents they represented.
+
+11. PATRIOTISM (10 upheld / F undermined)
+Both scenarios show whether people are loyal to their country and serve their fellow citizens. After 9/11, Americans showed patriotism by donating blood, volunteering and helping first responders. FBI agent Robert Hanssen undermined patriotism by selling classified U.S. intelligence to Russia and putting national security at risk.</p></article><article class="note" id="key-gov-p2" style="--c:#0f8ea8"><header><div><h4>Topic 1.2 Activity, Part 2: all 4 questions (use yours)</h4><div class="meta" style="margin-top:4px"><span class="tag">Government</span><span class="tag key">Answer key</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">QUESTION 1: When one value breaks down, how does it affect the others?
+When one core democratic value breaks down, it usually drags other values down with it, because the values depend on each other. In the Flint water crisis (A), the main value harmed was Life, since residents were exposed to lead-poisoned water. But Equality was also harmed: Flint is a mostly Black, low-income city, and residents' complaints about the water were brushed off for months in a way that probably would not have happened in a wealthier community. This shows that when the government fails to protect one right, the people who already have the least power usually get hurt the most.
+
+QUESTION 2: Strong laws and courts, or active citizens?
+I think active, engaged citizens are more important, because laws and courts only work when people use them and demand that leaders follow them. The Pentagon Papers case only reached the Supreme Court because journalists chose to publish, and the Mahanoy case happened because a student and her family were willing to challenge the school. The post-9/11 response showed citizens protecting the common good without being forced to. Strong institutions matter, but without engaged citizens, laws like the Bipartisan Infrastructure Law would not get passed or enforced in the first place.
+
+QUESTION 3: What does it mean when a democracy can correct its own mistakes?
+When a democratic society can recognize and correct its own mistakes, it shows the system is working and that no person or government is above accountability. Watergate led to United States v. Nixon, which forced the president to obey the courts, and the Flint crisis led to investigations and new funding to replace lead pipes. These corrections help people keep trusting the government. If a society stops correcting its mistakes, abuses of power go unpunished, people lose faith in democracy, and leaders can take away rights without consequences.
+
+QUESTION 4: Which value is the foundation?
+I think the Rule of Law is the foundation that holds up all the other values, because every other right only matters if leaders have to obey the law that protects it. In United States v. Nixon, the Supreme Court made the president turn over the Watergate tapes, proving that even the most powerful person in the country is not above the law. If the rule of law breaks down, leaders could ignore court rulings and take away liberty, equality or justice whenever they wanted.</p></article><article class="note" id="study-gov-article" style="--c:#0f8ea8"><header><div><h4>Study sheet: "America's Democracy Is in Decline" (Heat Check prep)</h4><div class="meta" style="margin-top:4px"><span class="tag">Government</span><span class="tag">Study sheet</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">WHO / WHERE IT'S FROM
+Jamie Fly and Yana Gorokhovskaia, June 1, 2026. Uses two sources: Freedom House's "Freedom in the World 2026" report and the Kettering Foundation + Gallup "Democracy for All Project" survey.
+
+MAIN CLAIM (thesis)
+Most Americans still say democracy is the best system, but over half think it's performing poorly. Real problems are causing that: congressional gridlock, unequal justice, and weaker anticorruption safeguards. The fix the authors push: get 18–29-year-olds involved.
+
+KEY NUMBERS
+• Over half say Congress is performing poorly; 46% say the executive branch isn't meeting expectations
+• Only 22% think "equality under the law" is upheld in practice
+• 80% of people 65+ say democracy is the best form of government vs. only 53% of 18–29-year-olds
+• Youth turnout: 42% in 2024, down from 48% in 2020 and about 50% before that
+• Silver lining: 30% of young people already take part in community groups, and 40% more want to
+
+PROBLEM 1: GRIDLOCK IN CONGRESS
+Partisan polarization leads to obstruction, late appropriations, partial government shutdowns, and trouble choosing a Speaker. Gridlock has replaced deliberation and compromise.
+
+PROBLEM 2: UNEQUAL RULE OF LAW
+Shortage of public defenders, heavy use of plea bargaining, long pretrial detention for people who can't pay bail, and mandatory sentencing lead to high incarceration, especially for minorities. Meanwhile, impunity for the wealthy and powerful is growing:
+• 2024 Supreme Court ruling limited charging officials for gifts after an official act
+• 2024 Supreme Court ruling expanded presidential immunity
+• Biden's preemptive pardons for family members and others
+• Trump pardoning politicians and people convicted of financial crimes and corruption, and cutting anticorruption staff
+Result: people feel there's one system for elites and another for everyone else. Authors say this isn't only a left or right problem; it needs bipartisan fixes.
+
+SOLUTIONS
+• Create pathways for young people to participate and lead
+• Fight manipulation on social media, where people get political info
+• Bipartisan approaches so democracy "delivers results"
+
+VOCAB
+Appropriations = agreements to approve federal funding
+Gridlock = so divided nothing gets done
+Deliberation = reasoned debate and discussion
+Incarceration = time in jail
+Impunity = freedom from penalty
+Pardon = legal forgiveness of a crime
+Bipartisan = involving both major parties
+
+CONNECT TO CORE DEMOCRATIC VALUES
+Rule of Law (immunity, pardons, "no one above the law"), Equality and Justice (unequal criminal justice outcomes), Popular Sovereignty (falling youth turnout), Common Good (Congress failing to deliver).</p></article><article class="note" id="study-gov-13" style="--c:#0f8ea8"><header><div><h4>Topic 1.3 Constitutional Principles: study sheet</h4><div class="meta" style="margin-top:4px"><span class="tag">Government</span><span class="tag">Study sheet</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">BIG IDEA
+Authoritarian vs. constitutional government is about whether power is limited by law.
+• Authoritarian: unlimited power held by one leader or a small group, no accountability, dissent suppressed, no independent courts or free press, few guaranteed rights. Examples: absolute monarchy, dictatorship.
+• Constitutional (limited government): power is restricted by a written or unwritten constitution that defines powers, sets up institutions and lists rights the government can't violate. Purpose: prevent tyranny, protect liberty, give stable rules.
+
+THE 7 PRINCIPLES (know a definition + an example for each)
+1. Popular sovereignty: power comes from the people; government rules by consent of the governed. Shown through elections and the people's power to amend the constitution.
+2. Federalism: power divided between the national government and state governments, both getting authority from the constitution. Example: national = defense, foreign policy; states = education, public health, local roads. Keeps power from piling up in one place.
+3. Republicanism (representative democracy): citizens elect representatives to make decisions for them, because direct democracy doesn't work in a big country. Representatives answer to voters through regular elections.
+4. Separation of powers: three branches with separate jobs. Legislative (Congress) makes laws, executive (President) enforces laws, judicial (courts) interprets laws. No one branch can make, enforce and judge the law alone.
+5. Checks and balances: each branch can limit the others.
+   • President vetoes a bill (executive checks legislative)
+   • Congress overrides a veto with a supermajority, two-thirds (legislative checks executive)
+   • Courts declare laws or presidential actions unconstitutional (judicial checks both)
+6. Protection of individual rights: a Bill of Rights lists freedoms the government can't take away: speech, religion, assembly, press, protection from unreasonable searches, due process.
+7. Rule of law: everyone, including the government, is subject to the same clear, public, equally applied laws. No exemptions for people in power.
+
+HOW THEY CONNECT TO TOPIC 1.2
+Rule of law shows up in both lists; U.S. v. Nixon is the go-to example. Popular sovereignty links to the Utah Medicaid override. Protection of rights links to Mahanoy and the Pentagon Papers. Checks and balances explains why the Court could stop Nixon.
+
+EASY WAY TO REMEMBER
+Who holds power? The people (popular sovereignty) through elected reps (republicanism).
+How is it split up? Across levels (federalism) and across branches (separation of powers).
+How is it kept in line? Branches check each other, rights limit government, and no one is above the law.</p></article><article class="note" id="key-world-oceanic" style="--c:#b8336a"><header><div><h4>Origins of Oceanic Connections: after-reading key</h4><div class="meta" style="margin-top:4px"><span class="tag">AP World History</span><span class="tag key">Answer key</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">QUESTION 1 (stronger version of what you wrote)
+The text explains this to a large extent, because it shows that almost every tool Europeans used to cross oceans came from other cultures through trade. The astrolabe came from Greece and was refined in the Islamic world, the magnetic compass and rear-mounted rudder came from China, and lateen sails came from the Indian Ocean. Chinese and Arab cartographers made the maps, Ibn Majid wrote a guide to Indian Ocean routes, and Portuguese navigators worked with Jewish mathematicians to calculate latitude. These borrowed technologies let Iberians build caravels and carracks, sail around Africa directly to Asia, and later send Spanish galleons across the Pacific. The text is more limited in explaining how Asian and African traders' own patterns changed, since it focuses mostly on Europe.
+
+QUESTION 2: Economic cause and effect
+Cause: The Ottoman Empire controlled trade between the Mediterranean and Asia and taxed luxury goods, which made spices and silk very expensive. Europeans, whose economies had recovered from the Black Death, wanted a direct sea route to Asia to cut out the Ottoman and Italian middlemen.
+Effect: The voyages created new economic systems, like joint-stock companies such as the Dutch East India Company, where many shareholders spread out the risk, and the Amsterdam Stock Exchange (1602). The Spanish also started a global silver trade, shipping American silver to China through the Philippines, which drove the world economy for two centuries.</p></article><article class="note" id="study-lit-ch2" style="--c:#2440d8"><header><div><h4>TOWM Ch. 2 quiz review (make-up)</h4><div class="meta" style="margin-top:4px"><span class="tag">21st Century Literacy</span><span class="tag">Study sheet</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">WHAT HAPPENS
+Author Wes: After his father's death, his mother Joy moves the family from Maryland to the Bronx to live with his grandparents. The Bronx in the 1980s is hit by the crack epidemic and violence, so his family watches him closely.
+Other Wes: Around age 8 in Baltimore, he's already getting into fights and has his first run-in with police. His older brother Tony is deep into street life and becomes a big influence.
+
+KEY PEOPLE
+Joy, the author's grandparents, Mary (other Wes's mom), Tony (his brother)
+
+BIG IDEAS
+• Environment matters: Joy moves her kids away from danger; the other Wes stays surrounded by it
+• Older role models shape younger kids, for better or worse
+• Foreshadowing: police involvement this young hints at what's ahead
+
+VOCAB
+Crack epidemic = fast spread of crack cocaine through U.S. cities in the 1980s
+Street code = unwritten rules of the neighborhood, like never backing down</p></article><article class="note" id="study-towm-ch3" style="--c:#2440d8"><header><div><h4>TOWM Ch. 3 quiz review</h4><div class="meta" style="margin-top:4px"><span class="tag">21st Century Literacy</span><span class="tag">Study sheet</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">WHAT HAPPENS
+Author Wes (around 1987): In fifth grade at Riverdale Country School, a wealthy private school in the Bronx. His best friend is Justin. He feels stuck between two worlds, rich classmates at school and his neighborhood at home, so he stops trying and his grades slip.
+Other Wes: Falls behind in school (fails sixth grade) and gets pulled into the drug trade in Baltimore, starting with small jobs for dealers. His older brother Tony, already in the street life, tells him to stay in school and not follow him.
+
+CHARACTERS TO KNOW
+Joy (author's mom), Justin (author's friend), Mary (other Wes's mom), Tony (other Wes's brother)
+
+BIG IDEAS / THEMES
+• Feeling like you don't belong pushes kids toward whoever accepts them
+• Mixed messages: Tony warns Wes off the streets while showing him the money and respect it brings
+• Both boys are at the same crossroads, but with different safety nets
+
+VOCAB
+Lookout = someone who watches for police for dealers, often a kid's first job
+Riverdale Country School = expensive private school in the Bronx
+
+LIKELY QUIZ QUESTIONS
+• Why does the author struggle at Riverdale?
+• How does the other Wes get into the drug trade?
+• What advice does Tony give, and why doesn't it work?
+• How are the two Weses alike and different in this chapter?</p></article><article class="note" id="study-psych-cognition" style="--c:#13915a"><header><div><h4>Unit 5.1 Cognition test: study sheet (matches DY's study guide)</h4><div class="meta" style="margin-top:4px"><span class="tag">AP Psychology</span><span class="tag">Study sheet</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">Built from DY's Cognition Study Guide KEY. Same sections, same terms. The test is scenario → term, so learn the CLUE that gives each one away. Cover the right side and quiz yourself.
+
+━━ 2.3 INTRO TO MEMORY, PART 1 ━━
+Sensory memory = brief first stage (iconic + echoic are both types)
+Iconic = split-second VISUAL (flash of a license plate)
+Echoic = few-second SOUND (repeat the radio's last words without listening)
+Short-term = holds a few items briefly (phone number just long enough to dial)
+Working memory = juggling several things at once (recipe + oven timer + conversation)
+Long-term = stored for years (grandma's wedding day)
+Explicit = facts/events you can state directly (date of the Declaration)
+   Episodic = personal event (day you adopted your puppy)
+   Semantic = general fact (triangle has 3 sides)
+Implicit = hard to put into words (balancing a bike)
+   Procedural = skills/how-to (fingers find the piano keys)
+Prospective = remembering to do something LATER (take medicine tonight)
+
+━━ 2.3 INTRO TO MEMORY, PART 2 ━━
+Memory = the whole system (riding a bike + song lyrics + breakfast + laundry later)
+Encoding = getting info IN; failure = never paid attention (neighbor's name)
+Storage = keeping it (locker combo still there after 10 years)
+Retrieval = getting it OUT (answering trivia)
+Automatic processing = no effort (color of your first car)
+Effortful processing = hard work (hours of flashcards and mnemonics)
+Structural = how it LOOKS ("cat" has 3 letters), shallowest
+Phonemic = how it SOUNDS (French pronunciation)
+Semantic = MEANING, relate it to your life, deepest and best
+Central executive = boss that coordinates the parts (picture the route + count blocks)
+Phonological loop = inner voice repeating (silently repeating a grocery list)
+Visuospatial sketchpad = mental images (rotating puzzle pieces in your head)
+Long-term potentiation = synapses get stronger with practice (guitar chords)
+
+━━ 2.4 ENCODING MEMORIES ━━
+Chunking = group into sets (digits in threes)
+Mnemonic device = memory trick (SOH CAH TOA)
+Method of loci = place items along a familiar route
+Serial position effect = remember start + end, forget middle
+   Primacy = the FIRST items
+   Recency = the LAST items (still in short-term)
+Massed practice = cramming (5 straight hours)
+Distributed practice = small sessions over days
+Spacing effect = WHY spaced studying wins long-term
+
+━━ 2.5 STORING MEMORIES ━━
+Retrograde amnesia = lose memories from BEFORE the injury (look back)
+Anterograde amnesia = can't make NEW memories (hippocampus damage)
+Memory consolidation = sleep locks in new learning
+Flashbulb memory = vivid memory of where you were for big news
+Infantile amnesia = no memories before about age 3
+Alzheimer's = steady neurodegenerative memory decline
+HSAM (Highly Superior Autobiographical Memory) = remembers every day for years, rare
+
+━━ 2.6 RETRIEVING MEMORIES ━━
+Recall = produce it with no help (essay)
+Recognition = pick it from options (lineup, multiple choice)
+Retrieval cue = a trigger brings it back (perfume → grandma)
+Context-dependent = same PLACE helps (test in the room you studied)
+State-dependent = same BODY state helps (tired then, tired now)
+Mood-congruent = mood pulls up matching memories (sad → sad memories)
+Testing effect = self-quizzing beats rereading
+Metacognition = thinking about your own thinking (is highlighting working?)
+
+━━ 2.7 FORGETTING ━━
+Forgetting curve = fast forgetting at first, then levels off
+Storage decay = fades from not using it (old algebra)
+Encoding failure = never stored it (details on a penny)
+Proactive interference = OLD blocks NEW (old phone number pops up)
+Retroactive interference = NEW blocks OLD (Spanish blocks French)
+Misinformation effect = false details from others get added in
+Source amnesia = right memory, wrong source (read it, think a friend said it)
+Memory construction = mixing in details from another time (storm from a different trip)
+Imagination inflation = imagining it makes you believe it happened
+Tip-of-the-tongue = know it but can't pull it up
+Repression = Freud's idea of blocking trauma (ego defense)
+
+━━ 2.2 THINKING, PART 1 ━━
+Cognition = all thinking, knowing, remembering, communicating
+Concept = mental grouping (birds: robin, eagle, penguin)
+Prototype = best example (your family sedan = "car")
+Assimilation = fit new thing into old schema (moose = "big cow")
+Accommodation = change the schema (make a new "moose" category)
+Convergent thinking = narrow down to ONE answer (multiple choice)
+Divergent thinking / creativity = many new ideas (uses for a paper clip, the mural)
+Mental set = stuck on what worked before (pulling a "Push" door)
+Functional fixedness = can only see an object's usual use (shoe as hammer)
+
+━━ 2.2 THINKING, PART 2 ━━
+Algorithm = step-by-step, guaranteed (try every lock combination)
+Heuristic = mental shortcut (check usual key spots first)
+Availability heuristic = judge by what comes to mind easily (plane crash news)
+Representativeness heuristic = judge by stereotype (sweater + glasses = librarian)
+Gambler's fallacy = "I'm due" after a streak
+Sunk-cost fallacy = keep going because you already paid
+Framing = wording changes the choice (90% lean vs 10% fat)
+Priming = earlier exposure speeds a response ("yellow" → "banana")
+Executive functions = planning, time management, self-control
+
+━━ HOW TO STUDY TONIGHT (from the study guide) ━━
+1. Do the study guide like a test: cover the answers.
+2. Any section you miss, review it, then retry it LATER.
+3. Use the Quizlet for terms; the practice MC key is in Notes.
+Teacher's KEY: <a href="https://docs.google.com/document/d/1wOJWA6LWi499DZt2ribgL8lX5Tc_LtjzXyrGiJVV7Wg/edit" target="_blank" rel="noopener">docs.google.com/document/d/1wOJWA6LWi499DZt2ribgL8lX…</a></p></article><article class="note" id="key-psych-practicemc" style="--c:#13915a"><header><div><h4>Cognition Practice MC answers (teacher's key)</h4><div class="meta" style="margin-top:4px"><span class="tag">AP Psychology</span><span class="tag key">Answer key</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">Practice MC handout from class (answers posted by Ms. DeYoung)
+
+1. c
+2. c
+3. a (because of automatic processing)
+4. e
+5. a
+6. a
+7. d
+8. e
+9. e
+10. a
+11. c
+12. d
+13. a
+14. e
+15. d
+16. b
+17. c
+18. a
+19. d
+20. e
+21. d
+22. a
+23. b
+24. a
+
+Tip: don't just check letters. For any you missed, find the term on the Quizlet and figure out why the right answer is right.</p></article><article class="note" id="key-lit-drt2" style="--c:#2440d8"><header><div><h4>Digital Reading Tracker #2: answer key</h4><div class="meta" style="margin-top:4px"><span class="tag">21st Century Literacy</span><span class="tag key">Answer key</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">REFLECTIVE QUESTION
+Copy the exact question your teacher gave for #2. These answers fit a question about stereotypes, empathy, or understanding people who are different from you.
+
+JOURNAL: WHAT DO YOU THINK?
+I think most people judge others based on one small piece of information, like where they're from or how they look, without even realizing it. I've done it too: it's easy to assume you know someone before you've heard their side. Working with a lot of different people at my job has shown me that the person you assumed was one way usually turns out to be way more complicated. Empathy starts when you actually listen to someone's full story.
+
+TITLE OF DIGITAL MEDIA
+"The Danger of a Single Story" by Chimamanda Ngozi Adichie (TEDGlobal, 2009)
+<a href="https://www.ted.com/talks/chimamanda_ngozi_adichie_the_danger_of_a_single_story" target="_blank" rel="noopener">www.ted.com/talks/chimamanda_ngozi_adichie_the_dange…</a>
+
+MAIN IDEA + POWERFUL LINE
+Adichie argues that when we only hear one story about a person, place or group, we end up with stereotypes that are incomplete instead of the full truth. She shares how her American college roommate pitied her and assumed things about Africa, and admits she did the same thing to Mexicans after only seeing news about immigration. She also explains that power decides whose stories get told. Powerful line: create a single story by showing "a people as one thing, as only one thing, over and over again." What spoke to me is that she admits she fell for single stories too, so it's something everyone has to work on.
+
+HOW DOES THE SPEAKER'S STYLE IMPACT THE MEANING?
+Adichie uses personal anecdotes and humor instead of statistics, which is mostly pathos. Telling stories about her own life makes the audience connect with her, and it proves her point: hearing her full story breaks the single story people might have had about her.
+
+PAIRED DIGITAL SOURCE (EMPATHY)
+"Brené Brown on Empathy" (RSA Shorts, animated, about 3 minutes)
+<a href="https://archive.org/details/rsa-Brene_Brown_on_Empathy" target="_blank" rel="noopener">archive.org/details/rsa-Brene_Brown_on_Empathy</a>
+
+MAIN IDEA + POWERFUL LINE (PAIRED SOURCE)
+Brown explains the difference between empathy and sympathy. Empathy means feeling with someone: taking their perspective, not judging, and recognizing their emotion. Sympathy is feeling sorry for someone from a distance, often starting with "at least..." Powerful line: "Empathy fuels connection. Sympathy drives disconnection." It connects to Adichie because her roommate felt sympathy and pity for her, not empathy. Both sources show that really connecting with someone means seeing them as a full person.</p></article><article class="note" id="key-lit-anticip" style="--c:#2440d8"><header><div><h4>TOWM Anticipation Guide: suggested answers</h4><div class="meta" style="margin-top:4px"><span class="tag">21st Century Literacy</span><span class="tag key">Answer key</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">These are YOUR opinions, so change any number you actually disagree with. There's no wrong answer; the teacher uses them for discussion. Scale: 1 = strongly disagree, 3 = neutral, 5 = strongly agree.
+
+1. Success is mostly luck and circumstance, not hard work. → 3
+Both matter. Where you grow up gives some people a head start, but you still have to put in the work.
+
+2. All people deserve second (maybe third) chances. → 4
+Most people make mistakes when they're young, and they can change if someone gives them the chance.
+
+3. Nature is more important than nurture. → 2
+Your environment and the people around you shape who you become more than what you're born with.
+
+4. Violence is never a good solution. → 4
+It usually makes things worse, though self-defense can be an exception.
+
+5. One always has the potential to rise above their environment. → 4
+It's possible, but it's a lot harder for some people than others.
+
+6. For the most part, people do not change. → 2
+People change all the time, especially when their situation or the people around them change.
+
+7. Family can always be turned to in times of trouble. → 3
+For a lot of people yes, but not everyone has a family that can help.
+
+8. People are more similar than different. → 4
+Most people want the same basic things: safety, respect, and to take care of the people they love.
+
+9. Racism is mostly a result of ignorance/lack of education. → 3
+Ignorance is a big part, but it's also built into systems and passed down.
+
+10. People's expectations of us shape our behaviors and attitudes. → 5
+When people expect you to fail or succeed, you often start acting that way. That's a big theme in TOWM.</p></article><article class="note" id="study-lit-rhet" style="--c:#2440d8"><header><div><h4>Rhetorical devices: final exam study sheet</h4><div class="meta" style="margin-top:4px"><span class="tag">21st Century Literacy</span><span class="tag">Study sheet</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">Check this against the official list in Reference Docs. You got 20/26 on the pretest, so focus on the ones you don't recognize.
+
+THE APPEALS
+• Ethos: credibility or character ("As a doctor for 20 years...")
+• Pathos: emotion (a sad story, a photo of a hungry child)
+• Logos: logic, facts, statistics ("90% of students...")
+• Kairos: timing; why this message matters right now
+
+REPETITION AND STRUCTURE
+• Anaphora: repeating words at the START of lines ("We will fight... we will win... we will rise")
+• Epistrophe: repeating words at the END of lines
+• Parallelism: similar grammar structure ("easy come, easy go")
+• Antithesis: opposites side by side ("not because it is easy, but because it is hard")
+• Chiasmus: reversed order ("eat to live, not live to eat")
+• Asyndeton: no conjunctions ("I came, I saw, I conquered")
+• Polysyndeton: extra conjunctions ("and... and... and")
+• Tricolon / rule of three: a list of three for rhythm
+
+COMPARISONS
+• Simile: comparison with like or as
+• Metaphor: direct comparison without like or as
+• Analogy: extended comparison to explain an idea
+• Allusion: reference to a famous person, event, or work
+• Personification: human traits given to non-human things
+
+EXAGGERATION AND CONTRAST
+• Hyperbole: huge exaggeration ("I've told you a million times")
+• Understatement: making something seem smaller than it is
+• Irony: the opposite of what's expected (verbal, situational, dramatic)
+• Oxymoron: two opposite words together ("jumbo shrimp")
+• Paradox: a statement that seems contradictory but is true ("less is more")
+• Juxtaposition: placing two things side by side to show contrast
+
+WORD CHOICE AND SOUND
+• Diction: the author's word choice
+• Tone: the author's attitude
+• Imagery: details that appeal to the five senses
+• Alliteration: repeated beginning consonant sounds
+• Rhetorical question: asked for effect, not for an answer
+
+TEST TIP
+For "how does it impact the reader": name the device, then say what it makes the reader feel or notice (emphasis, emotion, memorability, trust).</p></article><article class="note" id="study-world-43" style="--c:#b8336a"><header><div><h4>4.3 Columbian Exchange: notes + vocab</h4><div class="meta" style="margin-top:4px"><span class="tag">AP World History</span><span class="tag">Study sheet</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">Compare to the 4.3 notes your teacher posted and add anything missing.
+
+WHAT IT IS
+The Columbian Exchange is the transfer of plants, animals, diseases, and people between the Americas (New World) and Afro-Eurasia (Old World) after Columbus's voyage in 1492.
+
+AMERICAS → AFRO-EURASIA
+Maize (corn), potatoes, tomatoes, cassava, cacao, tobacco, chili peppers, squash, beans
+Effect: Potatoes and maize were high-calorie and grew in poor soil, so populations grew in Europe, Africa and China.
+
+AFRO-EURASIA → AMERICAS
+Horses, cattle, pigs, sheep, chickens, wheat, rice, sugarcane, coffee, bananas
+Effect: Horses changed life for Plains peoples (hunting, warfare). Livestock and cash crops changed the land.
+
+DISEASES
+Smallpox, measles, influenza and malaria killed huge numbers of Indigenous people, who had no immunity. Many died before Europeans even arrived in their area. This is called the Great Dying; up to about 90% of some populations died.
+
+PEOPLE
+The labor shortage from the Great Dying plus the sugar plantation system led to the Atlantic slave trade. Millions of enslaved Africans were forced to the Americas.
+
+ENVIRONMENTAL CHANGES
+Forests were cleared for plantations; invasive species and livestock overgrazed land; monoculture farming wore out soil.
+
+VOCAB
+Columbian Exchange: the transfer described above
+Great Dying: mass death of Indigenous Americans from disease
+Cash crop: crop grown to sell for profit (sugar, tobacco, cotton)
+Plantation: large farm growing one cash crop with forced labor
+Atlantic slave trade: forced movement of Africans to the Americas
+Invasive species: plant or animal that spreads in a new environment and harms it
+Immunity: the body's resistance to a disease
+
+AP TIP
+Cause: European exploration connected the hemispheres for the first time. Effects: demographic (population boom in Afro-Eurasia, collapse in the Americas), economic (plantations, slave trade), environmental (land use changes).</p></article><article class="note" id="study-apes-germany" style="--c:#e0662b"><header><div><h4>Power of the Pyramids: Germany (your country)</h4><div class="meta" style="margin-top:4px"><span class="tag">AP Environmental Science</span><span class="tag">Study sheet</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"></div></header><p class="body" style="max-height: none;">YOUR ASSIGNMENT
+Country: GERMANY. Day 2: your group needs one graph from each country.
+
+WHAT GERMANY'S PYRAMID SHOULD LOOK LIKE
+• Shape: constrictive (narrow bottom, widest in the middle-age bars, wide top). It looks more like a vase or urn than a pyramid.
+• Biggest bars: people around 55–65 (the baby boomers)
+• Small base: few young children because the birth rate is low
+• More women than men at the oldest ages because women live longer
+
+KEY FACTS (approximate, use your lab's data where it differs)
+• Demographic transition: Stage 4 (low birth rate, low death rate). The notes list Germany as a Stage 4 example.
+• Total fertility rate: about 1.4 children per woman, below replacement (2.1)
+• Life expectancy: about 81 years
+• Population: about 84 million, nearly flat; deaths outnumber births, so growth mostly comes from immigration
+
+WHY (connect to the notes)
+Women have education and careers, family planning is available, raising kids is expensive, and there's a strong pension system so people don't need children to care for them.
+
+WHAT IT MEANS
+An aging population means fewer workers paying for more retirees, labor shortages, and a reliance on immigration. Compare that to Nigeria (Stage 2, wide-base pyramid) or the U.S. (Stage 4 but closer to replacement).
+
+CALCULATIONS
+The percent for each age bar = (people in that age group ÷ total population) × 100. Send me a photo of the Germany data page and I'll do every calculation for you.</p></article></div></div>
+    
+  </div>
+
+  
+
+  
+  <div data-p="psych" id="sec-psych" style="margin-top: 48px;">
+    <div class="psy">
+      <div><h2>AP Psych <em>Cognition</em> test prep</h2><p class="lede">Unit 5.1: 60 multiple choice. Each question gives a scenario and you name the term. Read the lesson, learn the tricks, then run the practice test until you stop missing.</p></div>
+      
+      <div id="pbody"><div class="pbox" style="margin-bottom:14px"><h3>2.3 INTRO TO MEMORY, PART 1</h3><p class="why">The kinds of memory. First sort by how long it lasts (sensory, short-term, long-term), then by whether you can put it into words (explicit) or not (implicit).</p><div class="terms"><div class="term2"><b>Sensory memory</b><span>brief first stage</span><i>Example: iconic + echoic are both types</i></div><div class="term2"><b>Iconic</b><span>split-second VISUAL</span><i>Example: flash of a license plate</i></div><div class="term2"><b>Echoic</b><span>few-second SOUND</span><i>Example: repeat the radio's last words without listening</i></div><div class="term2"><b>Short-term</b><span>holds a few items briefly</span><i>Example: phone number just long enough to dial</i></div><div class="term2"><b>Working memory</b><span>juggling several things at once</span><i>Example: recipe + oven timer + conversation</i></div><div class="term2"><b>Long-term</b><span>stored for years</span><i>Example: grandma's wedding day</i></div><div class="term2"><b>Explicit</b><span>facts/events you can state directly</span><i>Example: date of the Declaration</i></div><div class="term2 sub"><b>Episodic</b><span>personal event</span><i>Example: day you adopted your puppy</i></div><div class="term2 sub"><b>Semantic</b><span>general fact</span><i>Example: triangle has 3 sides</i></div><div class="term2"><b>Implicit</b><span>hard to put into words</span><i>Example: balancing a bike</i></div><div class="term2 sub"><b>Procedural</b><span>skills/how-to</span><i>Example: fingers find the piano keys</i></div><div class="term2"><b>Prospective</b><span>remembering to do something LATER</span><i>Example: take medicine tonight</i></div></div></div><div class="pbox" style="margin-bottom:14px"><h3>2.3 INTRO TO MEMORY, PART 2</h3><p class="why">How memory works as a process: get it in (encoding), keep it (storage), get it out (retrieval). Deeper processing means stronger memory. Working memory has three parts.</p><div class="terms"><div class="term2"><b>Memory</b><span>the whole system</span><i>Example: riding a bike + song lyrics + breakfast + laundry later</i></div><div class="term2"><b>Encoding</b><span>getting info IN; failure = never paid attention</span><i>Example: neighbor's name</i></div><div class="term2"><b>Storage</b><span>keeping it</span><i>Example: locker combo still there after 10 years</i></div><div class="term2"><b>Retrieval</b><span>getting it OUT</span><i>Example: answering trivia</i></div><div class="term2"><b>Automatic processing</b><span>no effort</span><i>Example: color of your first car</i></div><div class="term2"><b>Effortful processing</b><span>hard work</span><i>Example: hours of flashcards and mnemonics</i></div><div class="term2"><b>Structural</b><span>how it LOOKS ("cat" has 3 letters), shallowest</span></div><div class="term2"><b>Phonemic</b><span>how it SOUNDS</span><i>Example: French pronunciation</i></div><div class="term2"><b>Semantic</b><span>MEANING, relate it to your life, deepest and best</span></div><div class="term2"><b>Central executive</b><span>boss that coordinates the parts</span><i>Example: picture the route + count blocks</i></div><div class="term2"><b>Phonological loop</b><span>inner voice repeating</span><i>Example: silently repeating a grocery list</i></div><div class="term2"><b>Visuospatial sketchpad</b><span>mental images</span><i>Example: rotating puzzle pieces in your head</i></div><div class="term2"><b>Long-term potentiation</b><span>synapses get stronger with practice</span><i>Example: guitar chords</i></div></div></div><div class="pbox" style="margin-bottom:14px"><h3>2.4 ENCODING MEMORIES</h3><p class="why">Ways to get information in so it sticks, and why spacing beats cramming.</p><div class="terms"><div class="term2"><b>Chunking</b><span>group into sets</span><i>Example: digits in threes</i></div><div class="term2"><b>Mnemonic device</b><span>memory trick</span><i>Example: SOH CAH TOA</i></div><div class="term2"><b>Method of loci</b><span>place items along a familiar route</span></div><div class="term2"><b>Serial position effect</b><span>remember start + end, forget middle</span></div><div class="term2 sub"><b>Primacy</b><span>the FIRST items</span></div><div class="term2 sub"><b>Recency</b><span>the LAST items</span><i>Example: still in short-term</i></div><div class="term2"><b>Massed practice</b><span>cramming</span><i>Example: 5 straight hours</i></div><div class="term2"><b>Distributed practice</b><span>small sessions over days</span></div><div class="term2"><b>Spacing effect</b><span>WHY spaced studying wins long-term</span></div></div></div><div class="pbox" style="margin-bottom:14px"><h3>2.5 STORING MEMORIES</h3><p class="why">What happens once a memory is stored, and what it looks like when storage breaks.</p><div class="terms"><div class="term2"><b>Retrograde amnesia</b><span>lose memories from BEFORE the injury</span><i>Example: look back</i></div><div class="term2"><b>Anterograde amnesia</b><span>can't make NEW memories</span><i>Example: hippocampus damage</i></div><div class="term2"><b>Memory consolidation</b><span>sleep locks in new learning</span></div><div class="term2"><b>Flashbulb memory</b><span>vivid memory of where you were for big news</span></div><div class="term2"><b>Infantile amnesia</b><span>no memories before about age 3</span></div><div class="term2"><b>Alzheimer's</b><span>steady neurodegenerative memory decline</span></div><div class="term2"><b>HSAM (Highly Superior Autobiographical Memory)</b><span>remembers every day for years, rare</span></div></div></div><div class="pbox" style="margin-bottom:14px"><h3>2.6 RETRIEVING MEMORIES</h3><p class="why">Getting memories back out. The right cue (a place, a body state, a mood) makes retrieval easier.</p><div class="terms"><div class="term2"><b>Recall</b><span>produce it with no help</span><i>Example: essay</i></div><div class="term2"><b>Recognition</b><span>pick it from options</span><i>Example: lineup, multiple choice</i></div><div class="term2"><b>Retrieval cue</b><span>a trigger brings it back</span><i>Example: perfume → grandma</i></div><div class="term2"><b>Context-dependent</b><span>same PLACE helps</span><i>Example: test in the room you studied</i></div><div class="term2"><b>State-dependent</b><span>same BODY state helps</span><i>Example: tired then, tired now</i></div><div class="term2"><b>Mood-congruent</b><span>mood pulls up matching memories</span><i>Example: sad → sad memories</i></div><div class="term2"><b>Testing effect</b><span>self-quizzing beats rereading</span></div><div class="term2"><b>Metacognition</b><span>thinking about your own thinking</span><i>Example: is highlighting working?</i></div></div></div><div class="pbox" style="margin-bottom:14px"><h3>2.7 FORGETTING</h3><p class="why">Why memories fail: never stored, faded, blocked by other memories, or changed after the fact.</p><div class="terms"><div class="term2"><b>Forgetting curve</b><span>fast forgetting at first, then levels off</span></div><div class="term2"><b>Storage decay</b><span>fades from not using it</span><i>Example: old algebra</i></div><div class="term2"><b>Encoding failure</b><span>never stored it</span><i>Example: details on a penny</i></div><div class="term2"><b>Proactive interference</b><span>OLD blocks NEW</span><i>Example: old phone number pops up</i></div><div class="term2"><b>Retroactive interference</b><span>NEW blocks OLD</span><i>Example: Spanish blocks French</i></div><div class="term2"><b>Misinformation effect</b><span>false details from others get added in</span></div><div class="term2"><b>Source amnesia</b><span>right memory, wrong source</span><i>Example: read it, think a friend said it</i></div><div class="term2"><b>Memory construction</b><span>mixing in details from another time</span><i>Example: storm from a different trip</i></div><div class="term2"><b>Imagination inflation</b><span>imagining it makes you believe it happened</span></div><div class="term2"><b>Tip-of-the-tongue</b><span>know it but can't pull it up</span></div><div class="term2"><b>Repression</b><span>Freud's idea of blocking trauma</span><i>Example: ego defense</i></div></div></div><div class="pbox" style="margin-bottom:14px"><h3>2.2 THINKING, PART 1</h3><p class="why">How we organize what we know and solve problems, and the ruts that keep us stuck.</p><div class="terms"><div class="term2"><b>Cognition</b><span>all thinking, knowing, remembering, communicating</span></div><div class="term2"><b>Concept</b><span>mental grouping</span><i>Example: birds: robin, eagle, penguin</i></div><div class="term2"><b>Prototype</b><span>best example</span><i>Example: your family sedan = "car"</i></div><div class="term2"><b>Assimilation</b><span>fit new thing into old schema</span><i>Example: moose = "big cow"</i></div><div class="term2"><b>Accommodation</b><span>change the schema</span><i>Example: make a new "moose" category</i></div><div class="term2"><b>Convergent thinking</b><span>narrow down to ONE answer</span><i>Example: multiple choice</i></div><div class="term2"><b>Divergent thinking / creativity</b><span>many new ideas</span><i>Example: uses for a paper clip, the mural</i></div><div class="term2"><b>Mental set</b><span>stuck on what worked before</span><i>Example: pulling a "Push" door</i></div><div class="term2"><b>Functional fixedness</b><span>can only see an object's usual use</span><i>Example: shoe as hammer</i></div></div></div><div class="pbox" style="margin-bottom:14px"><h3>2.2 THINKING, PART 2</h3><p class="why">Shortcuts and the predictable mistakes they cause when we judge and decide.</p><div class="terms"><div class="term2"><b>Algorithm</b><span>step-by-step, guaranteed</span><i>Example: try every lock combination</i></div><div class="term2"><b>Heuristic</b><span>mental shortcut</span><i>Example: check usual key spots first</i></div><div class="term2"><b>Availability heuristic</b><span>judge by what comes to mind easily</span><i>Example: plane crash news</i></div><div class="term2"><b>Representativeness heuristic</b><span>judge by stereotype</span><i>Example: sweater + glasses = librarian</i></div><div class="term2"><b>Gambler's fallacy</b><span>"I'm due" after a streak</span></div><div class="term2"><b>Sunk-cost fallacy</b><span>keep going because you already paid</span></div><div class="term2"><b>Framing</b><span>wording changes the choice</span><i>Example: 90% lean vs 10% fat</i></div><div class="term2"><b>Priming</b><span>earlier exposure speeds a response</span><i>Example: "yellow" → "banana"</i></div><div class="term2"><b>Executive functions</b><span>planning, time management, self-control</span></div></div></div><div class="pbox" style="margin-bottom:14px"><h3>FROM THE TEXTBOOK (MODULES 31-33)</h3><p class="why">Ideas from your Modules 31 to 33 reading that are not on the study guide but are fair game: how memory is measured, which brain parts do what, and why deep processing wins.</p><div class="terms"><div class="term2"><b>Three ways to measure memory</b><span>recall, recognition, and relearning</span><i>Example: relearning old Spanish vocab faster the second time</i></div><div class="term2"><b>Relearning</b><span>learning something faster the second time, which proves some memory was still there</span><i>Example: picking a song back up on guitar in one day</i></div><div class="term2"><b>Atkinson-Shiffrin model</b><span>the three-stage model: sensory memory, then short-term, then long-term</span></div><div class="term2"><b>Parallel processing</b><span>the brain handling many things at the same time</span><i>Example: seeing color, shape and motion at once</i></div><div class="term2"><b>Hippocampus</b><span>brain area that processes new explicit memories (facts and events) for storage</span><i>Example: damage here means no new memories of people you meet</i></div><div class="term2"><b>Frontal lobes</b><span>work with the hippocampus on explicit memories and run working memory</span></div><div class="term2"><b>Cerebellum</b><span>stores implicit memories from classical conditioning</span><i>Example: a conditioned eye-blink</i></div><div class="term2"><b>Basal ganglia</b><span>stores implicit procedural memories for skills</span><i>Example: riding a bike</i></div><div class="term2"><b>Amygdala</b><span>tags emotional events so they are remembered strongly</span><i>Example: why stressful or exciting moments stick</i></div><div class="term2"><b>Short-term capacity</b><span>about 7 items, plus or minus 2, held for a few seconds without rehearsal</span><i>Example: a phone number</i></div><div class="term2"><b>Shallow processing</b><span>encoding by looks or sound only, which fades fast</span><i>Example: noticing a word is in capital letters</i></div><div class="term2"><b>Deep processing</b><span>encoding by meaning, which lasts</span><i>Example: connecting a term to your own life</i></div><div class="term2"><b>Self-reference effect</b><span>you remember things better when you relate them to yourself</span><i>Example: remembering traits that describe you</i></div><div class="term2"><b>Hierarchies</b><span>organizing information into broad categories with smaller ones under them</span><i>Example: an outline with headings and subpoints</i></div><div class="term2"><b>Encoding specificity principle</b><span>cues that were present when you learned something are the best cues for recalling it</span><i>Example: remembering a name when you return to where you met</i></div><div class="term2"><b>Reconsolidation</b><span>every time you retrieve a memory it can be changed before it is stored again</span><i>Example: a story that shifts a little each time you tell it</i></div><div class="term2"><b>Motivated forgetting</b><span>forgetting something because remembering it is uncomfortable</span><i>Example: forgetting how much junk food you ate</i></div><div class="term2"><b>Ebbinghaus</b><span>researcher who found the forgetting curve and that relearning is faster</span></div></div></div><div style="margin-top:14px"><div class="pbox"><h3>The pairs everyone mixes up</h3><p class="why">Most missed questions come from these. Learn the trick, not just the definition.</p><div class="tricks"><div><b>Retrograde vs. anterograde</b><br>RETRO = can't look back (old memories gone). ANTERO = can't move forward (no new ones).</div><div><b>Proactive vs. retroactive</b><br>PROactive = PREVIOUS info blocks the new. RETROactive = RECENT info blocks the old.</div><div><b>Assimilation vs. accommodation</b><br>aSSimilation = Same Schema. aCCommodation = Change it.</div><div><b>Context vs. state vs. mood</b><br>Context = same PLACE. State = same BODY condition. Mood-congruent = same FEELING.</div><div><b>Functional fixedness vs. mental set</b><br>Fixedness = stuck on an OBJECT's use. Mental set = stuck on a STRATEGY.</div><div><b>Availability vs. representativeness</b><br>Availability = what comes to mind easily (news). Representativeness = matches a stereotype.</div><div><b>Gambler's vs. sunk-cost</b><br>Gambler's = "I'm due." Sunk-cost = "I already paid, so I'll keep going."</div><div><b>Recall vs. recognition</b><br>Recall = produce it yourself (essay). Recognition = pick it from choices (this test).</div><div><b>Episodic vs. semantic</b><br>Episodic = an Episode of your life. Semantic = a fact you just know.</div><div><b>Iconic vs. echoic</b><br>Iconic = Eye (visual flash). Echoic = Echo (sound).</div><div><b>Structural, phonemic, semantic</b><br>Looks, sounds, means. Shallow to deep. Meaning sticks best.</div><div><b>Primacy vs. recency</b><br>Primacy = first items. Recency = most recent (last) items.</div></div></div></div></div>
+    </div>
+  </div>
+  
+  
+  <datalist id="clsList"><option value="AP Psychology"></option><option value="21st Century Literacy"></option><option value="AP Environmental Science"></option><option value="Government"></option><option value="AP World History"></option><option value="Business"></option></datalist>
+</div></section>
+
+
+
+
+
+
+</body></html>
